@@ -44,7 +44,7 @@ and in the first commit message.
 | --- | --- |
 | Soong `android_app` | Gradle (Kotlin DSL) + Android Gradle Plugin + NDK (CMake) |
 | `libcups` (AOSP `external/libcups`) | Vendored OpenPrinting libcups cross-built for Android with a maintained TLS backend (see below); keep the exact API used by `jni/ipphelper/ipphelper.c` |
-| `libwfds` | Wi-Fi Direct services; **drop** with P2P (see keep/drop) |
+| `libwfds` | **Correction after reading `jni/Android.bp`:** this is the whole IPP/PDF/PWG engine (`lib_wprint.c`, `ipphelper`, the plugins), not just Wi-Fi Direct. It is kept and renamed `libwprint.so` |
 | `stats-log-api-gen` / `BipsStatsLog` | **Drop** (telemetry); delete `stats/` and call sites |
 | `bips_aconfig_flags` | Replace with `BuildConfig` constants or plain code; no aconfig at runtime |
 | AndroidX via Soong prebuilts | Gradle Maven coordinates, pinned with dependency verification |
@@ -55,6 +55,21 @@ Other native pieces referenced from `jni/plugins` (image decode, scaler, mupdf w
 `genPCLm`) may depend on libjpeg/libpng/zlib/mupdf from AOSP; resolve each from the Soong
 module graph and replace with a pinned, vendored or fetched-by-hash equivalent. Record the
 license of every added component.
+
+### Decisions taken (record)
+
+- **libcups**: OpenPrinting CUPS **2.4.20** (client core only), not AOSP's 2.3.6 snapshot with a
+  BoringSSL file. 2.4.x ships its own OpenSSL backend, so no TLS file has to be maintained here, and
+  it carries the upstream fixes since 2.3.6. Its OpenSSL backend never calls the server-certificate
+  callback, so `native/third_party/patches/cups-0001-...` adds the call and fails closed.
+- **TLS library**: OpenSSL **3.5.10 (LTS)**, static. Chosen over BoringSSL because CUPS's backend
+  targets the OpenSSL API (no patched TLS file to maintain), it has versioned, checksummed
+  releases rather than a commit to pin, and it is an LTS line. The cost is size (about 3 MB more).
+- **libjpeg**: libjpeg-turbo 3.2.1, built as a static library through `ExternalProject`.
+- **mupdf**: not used. `pdf_render.c` calls back into Java's `PdfRenderer`, so no AGPL code is linked.
+- **Share-sheet handlers** (`ImagePrintActivity`, `PdfPrintActivity`): kept exported by decision
+  of the maintainer; they accept only `content://` URIs. See `docs/permissions.md`.
+- **minSdk**: 34, unchanged from the plan.
 
 ### TLS backend for libcups
 

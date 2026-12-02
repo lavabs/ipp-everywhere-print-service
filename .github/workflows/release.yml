@@ -1,0 +1,93 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds, signs and publishes the APK. The signing key is a
+# repository secret and is only ever decoded into a temporary file on the runner.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install the pinned Android SDK
+        run: scripts/setup-android-sdk.sh
+
+      - name: Check the tag matches the app version
+        run: |
+          version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match versionName $version" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Tests and lint
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease
+
+      - name: Native TLS tests (host)
+        run: native/tests/run-tests.sh
+
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WPRINT_KEYSTORE_BASE64 }}
+          WPRINT_KEYSTORE_PASSWORD: ${{ secrets.WPRINT_KEYSTORE_PASSWORD }}
+          WPRINT_KEY_PASSWORD: ${{ secrets.WPRINT_KEYSTORE_PASSWORD }}
+          WPRINT_KEY_ALIAS: ${{ secrets.WPRINT_KEY_ALIAS }}
+        run: |
+          keystore="$RUNNER_TEMP/release.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          chmod 600 "$keystore"
+          export WPRINT_KEYSTORE="$keystore"
+          ./gradlew --no-daemon :app:assembleRelease
+          rm -f "$keystore"
+
+      - name: Verify the signature and collect release files
+        run: |
+          mkdir -p dist
+          name="ipp-everywhere-print-service-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/$name"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "dist/$name" | tee dist/signing-certificate.txt
+          ./gradlew --no-daemon :app:cyclonedxDirectBom
+          python3 scripts/sbom-add-native.py app/build/reports/sbom/gradle-bom.json "dist/ipp-everywhere-print-service-${VERSION}.cdx.json"
+          (cd dist && sha256sum "$name" "ipp-everywhere-print-service-${VERSION}.cdx.json" > SHA256SUMS)
+          cert="$(sed -n 's/^.*certificate SHA-256 digest: //p' dist/signing-certificate.txt | head -1)"
+          echo "CERT_SHA256=$cert" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          Signed APK for Android 14+ (arm64-v8a), \`com.lavabs.ippeverywhere\`.
+
+          **Signing certificate SHA-256** (pin this in Obtainium or verify with \`apksigner verify --print-certs\`):
+
+          \`${CERT_SHA256}\`
+
+          Files: the APK, \`SHA256SUMS\`, and a CycloneDX SBOM that lists the Gradle and native dependencies.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md \
+            "dist/ipp-everywhere-print-service-${VERSION}.apk" \
+            "dist/ipp-everywhere-print-service-${VERSION}.cdx.json" \
+            dist/SHA256SUMS dist/signing-certificate.txt

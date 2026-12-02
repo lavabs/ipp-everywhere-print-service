@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.cyclonedx)
 }
 
 // Release signing material is never in the repository. It comes from either
@@ -129,4 +130,12 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.truth)
     testImplementation(libs.mockito.kotlin)
+}
+
+tasks.cyclonedxDirectBom {
+    includeConfigs = listOf("releaseRuntimeClasspath")
+    projectType = org.cyclonedx.model.Component.Type.APPLICATION
+    schemaVersion = org.cyclonedx.Version.VERSION_16
+    jsonOutput = layout.buildDirectory.file("reports/sbom/gradle-bom.json")
+    xmlOutput.unsetConvention()
 }
