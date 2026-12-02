@@ -179,12 +179,7 @@ public class CapabilitiesCache implements AutoCloseable {
      * Returns capabilities for the specified printer, if known
      */
     public LocalPrinterCapabilities get(DiscoveredPrinter printer) {
-        LocalPrinterCapabilities capabilities = mCache.get(printer.path);
-        // Populate certificate from store if possible
-        if (capabilities != null) {
-            capabilities.certificate = mService.getCertificateStore().get(capabilities.uuid);
-        }
-        return capabilities;
+        return mCache.get(printer.path);
     }
 
     /**
@@ -306,7 +301,6 @@ public class CapabilitiesCache implements AutoCloseable {
                     mCache.remove(printer.getUri());
                 }
             } else {
-                capabilities.certificate = mService.getCertificateStore().get(capabilities.uuid);
                 mCache.put(printer.path, capabilities);
             }
 

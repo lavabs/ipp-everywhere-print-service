@@ -17,6 +17,7 @@
 
 package com.android.bips.ui
 
+import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.Log
@@ -32,6 +33,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.android.bips.BuiltInPrintService
 import com.android.bips.R
 import com.android.bips.ipp.JobStatus
 import com.android.bips.jni.BackendConstants
@@ -116,7 +118,11 @@ class PrinterInformationFragment : Fragment() {
     private fun getIconBitmap(caps: LocalPrinterCapabilities) {
         caps.mPrinterIconUris?.also { iconUri ->
             if (iconUri.isNotEmpty()) {
-                printerInformationViewModel.value.getBitmap(iconUri.last())
+                printerInformationViewModel.value.getBitmap(
+                    iconUri.last(),
+                    Uri.parse(caps.path),
+                    BuiltInPrintService.getInstance()?.certificateValidator
+                )
             }
         }
     }

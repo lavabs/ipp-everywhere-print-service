@@ -259,6 +259,13 @@ public class ManualDiscovery extends SavedDiscovery {
             DiscoveredPrinter resolvedPrinter = new DiscoveredPrinter(uuid, name, printerPath,
                     capabilities.location, true);
 
+            if (uuid != null && TransportPolicy.SCHEME_IPPS.equals(printerPath.getScheme())
+                    && getPrintService().getCertificateStore() != null) {
+                getPrintService().getCertificateStore().setUuid(printerPath.getHost(),
+                        printerPath.getPort() == -1 ? 631 : printerPath.getPort(),
+                        capabilities.uuid);
+            }
+
             // Only add supported printers
             if (capabilities.isSupported) {
                 if (addSavedPrinter(resolvedPrinter)) {

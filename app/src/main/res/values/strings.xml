@@ -182,4 +182,17 @@
     <string name="allow_remote_cleartext_warning">Documents sent to printers on the internet or over a VPN with plain ipp:// are not encrypted. Anyone on the path between this phone and the printer can read or change them. Only enable this if you understand the risk.</string>
     <!-- Confirm button [CHAR LIMIT=20] -->
     <string name="allow_anyway">Allow</string>
+    <string name="certificate_untrusted_request">This printer\'s security certificate is not trusted. Tap to review it.</string>
+    <string name="certificate_changed_request">This printer\'s security certificate changed. Tap to review it.</string>
+    <string name="cert_trust_title_untrusted">Trust this printer\'s certificate?</string>
+    <string name="cert_trust_title_changed">Printer certificate changed</string>
+    <string name="cert_trust_reason_untrusted">This certificate was not issued by a certificate authority this device trusts, so the printer\'s identity cannot be verified.</string>
+    <string name="cert_trust_reason_hostname">This certificate is not valid for the address %1$s, so the printer\'s identity cannot be verified.</string>
+    <string name="cert_trust_reason_changed">This printer previously used a different key. Someone may be intercepting your connection, or the printer\'s certificate was replaced. Only continue if you expected this.</string>
+    <string name="cert_trust_reason_malformed">The printer sent a certificate that could not be read.</string>
+    <string name="cert_trust_details">Address: %1$s\nSubject: %2$s\nIssuer: %3$s\nValid from %4$s to %5$s\nSHA-256: %6$s</string>
+    <string name="cert_trust_expired">This certificate is expired or not yet valid.</string>
+    <string name="cert_trust_self_signed">The certificate is self-signed.</string>
+    <string name="cert_trust_accept">Trust this key</string>
+    <string name="cert_trust_replace">Replace trusted key</string>
 </resources>

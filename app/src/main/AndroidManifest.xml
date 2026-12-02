@@ -70,6 +70,12 @@
             android:permission="android.permission.START_PRINT_SERVICE_CONFIG_ACTIVITY" />
 
         <activity
+            android:name="com.android.bips.ui.CertificateTrustActivity"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
+        <activity
             android:name="com.android.bips.ImagePrintActivity"
             android:label="@string/print"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"

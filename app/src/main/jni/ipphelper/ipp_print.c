@@ -102,19 +102,7 @@ static status_t _init(const ifc_print_job_t *this_p, const char *printer_address
     httpAssembleURIf(HTTP_URI_CODING_ALL, ipp_job->printer_uri, sizeof(ipp_job->printer_uri),
             ipp_scheme, NULL, printer_address, ippPortNumber, "%s", printer_uri);
     getResourceFromURI(ipp_job->printer_uri, ipp_job->http_resource, 1024);
-    if (use_secure_uri) {
-        ipp_job->http = httpConnect2(printer_address, ippPortNumber, NULL, AF_UNSPEC,
-                HTTP_ENCRYPTION_ALWAYS, 1, HTTP_TIMEOUT_MILLIS, NULL);
-
-        // If ALWAYS doesn't work, fall back to REQUIRED
-        if (ipp_job->http == NULL) {
-            ipp_job->http = httpConnect2(printer_address, ippPortNumber, NULL, AF_UNSPEC,
-                    HTTP_ENCRYPTION_REQUIRED, 1, HTTP_TIMEOUT_MILLIS, NULL);
-        }
-    } else {
-        ipp_job->http = httpConnect2(printer_address, ippPortNumber, NULL, AF_UNSPEC,
-                HTTP_ENCRYPTION_IF_REQUESTED, 1, HTTP_TIMEOUT_MILLIS, NULL);
-    }
+    ipp_job->http = ipp_connect(printer_address, ippPortNumber, use_secure_uri, NULL);
 
     httpSetTimeout(ipp_job->http, DEFAULT_IPP_TIMEOUT, NULL, 0);
 

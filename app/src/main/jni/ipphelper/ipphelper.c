@@ -1929,26 +1929,79 @@ void debuglist_printerStatus(printer_state_dyn_t *printer_state_dyn) {
 /*
  * Handle server certificate information.
  */
+typedef struct {
+    const char *host;
+    int port;
+    const wprint_connect_info_t *info;
+} cert_context_t;
+
+#define MAX_CHAIN_LENGTH 10
+
+static wprint_certificate_validator_t _certificate_validator = NULL;
+
+void ipp_set_certificate_validator(wprint_certificate_validator_t validator) {
+    __atomic_store_n(&_certificate_validator, validator, __ATOMIC_RELEASE);
+}
+
+/*
+ * Called by the patched libcups (see native/third_party/patches) after the TLS handshake. Fails
+ * closed: without a registered validator, or if it rejects the chain, the connection is dropped.
+ */
 static int ipp_server_cert_cb(http_t *http, void *tls, cups_array_t *certs, void *user_data) {
-    wprint_connect_info_t *connect_info = (wprint_connect_info_t *)user_data;
-    int error = 0;
-    if (connect_info->validate_certificate) {
-        http_credential_t *credential = cupsArrayFirst(certs);
-        if (credential) {
-            LOGD("ipp_server_cert_cb: validate_certificate (len=%zu)", credential->datalen);
-            error = connect_info->validate_certificate(connect_info, credential->data,
-                                                       credential->datalen);
-        }
+    const cert_context_t *ctx = (const cert_context_t *)user_data;
+    wprint_certificate_validator_t validator =
+            __atomic_load_n(&_certificate_validator, __ATOMIC_ACQUIRE);
+    const uint8 *chain[MAX_CHAIN_LENGTH];
+    int lens[MAX_CHAIN_LENGTH];
+    int count = 0;
+    int error = -1;
+
+    http_credential_t *credential;
+    for (credential = cupsArrayFirst(certs); credential && count < MAX_CHAIN_LENGTH;
+         credential = cupsArrayNext(certs)) {
+        chain[count] = (const uint8 *)credential->data;
+        lens[count] = (int)credential->datalen;
+        count++;
+    }
+
+    if (validator != NULL && ctx != NULL && ctx->host != NULL && count > 0) {
+        error = validator(ctx->host, ctx->port, chain, lens, count) == 0 ? 0 : -1;
+    }
+
+    if (ctx != NULL && ctx->info != NULL && ctx->info->certificate_checked != NULL && count > 0) {
+        ctx->info->certificate_checked((wprint_connect_info_t *)ctx->info, chain[0], lens[0],
+                                       error == 0);
     }
     return error;
+}
+
+http_t *ipp_connect(const char *host, int port, bool secure, const wprint_connect_info_t *info) {
+    http_t *http;
+    cert_context_t ctx = { host, port, info };
+
+    if (secure) {
+        /* TLS 1.2 or newer; the OpenSSL build has TLS 1.0/1.1 and SSLv3 compiled out as well. */
+        _httpTLSSetOptions(_HTTP_TLS_NONE, _HTTP_TLS_1_2, _HTTP_TLS_MAX);
+        cupsSetServerCertCB(ipp_server_cert_cb, &ctx);
+        http = httpConnect2(host, port, NULL, AF_UNSPEC, HTTP_ENCRYPTION_ALWAYS, 1,
+                HTTP_TIMEOUT_MILLIS, NULL);
+        if (http == NULL) {
+            /* Still TLS (an upgrade on the plain port), never cleartext IPP */
+            http = httpConnect2(host, port, NULL, AF_UNSPEC, HTTP_ENCRYPTION_REQUIRED, 1,
+                    HTTP_TIMEOUT_MILLIS, NULL);
+        }
+        cupsSetServerCertCB(NULL, NULL);
+    } else {
+        http = httpConnect2(host, port, NULL, AF_UNSPEC, HTTP_ENCRYPTION_NEVER, 1,
+                HTTP_TIMEOUT_MILLIS, NULL);
+    }
+    return http;
 }
 
 http_t *ipp_cups_connect(const wprint_connect_info_t *connect_info, char *printer_uri,
         unsigned int uriLength) {
     const char *uri_path;
     http_t *curl_http = NULL;
-
-    cupsSetServerCertCB(ipp_server_cert_cb, (void *)connect_info);
 
     if ((connect_info->uri_path == NULL) || (strlen(connect_info->uri_path) == 0)) {
         uri_path = DEFAULT_IPP_URI_RESOURCE;
@@ -1958,19 +2011,8 @@ http_t *ipp_cups_connect(const wprint_connect_info_t *connect_info, char *printe
 
     int ippPortNumber = ((connect_info->port_num == IPP_PORT) ? ippPort() : connect_info->port_num);
 
-    if (strstr(connect_info->uri_scheme,IPPS_PREFIX) != NULL) {
-        curl_http = httpConnect2(connect_info->printer_addr, ippPortNumber, NULL, AF_UNSPEC,
-                HTTP_ENCRYPTION_ALWAYS, 1, HTTP_TIMEOUT_MILLIS, NULL);
-
-        // If ALWAYS doesn't work, fall back to REQUIRED
-        if (curl_http == NULL) {
-            curl_http = httpConnect2(connect_info->printer_addr, ippPortNumber, NULL, AF_UNSPEC,
-                    HTTP_ENCRYPTION_REQUIRED, 1, HTTP_TIMEOUT_MILLIS, NULL);
-        }
-    } else {
-        curl_http = httpConnect2(connect_info->printer_addr, ippPortNumber, NULL, AF_UNSPEC,
-                HTTP_ENCRYPTION_IF_REQUESTED, 1, HTTP_TIMEOUT_MILLIS, NULL);
-    }
+    curl_http = ipp_connect(connect_info->printer_addr, ippPortNumber,
+            strstr(connect_info->uri_scheme, IPPS_PREFIX) != NULL, connect_info);
 
     httpSetTimeout(curl_http, (double)connect_info->timeout / 1000, NULL, 0);
     httpAssembleURIf(HTTP_URI_CODING_ALL, printer_uri, uriLength, connect_info->uri_scheme, NULL,
@@ -1980,7 +2022,6 @@ http_t *ipp_cups_connect(const wprint_connect_info_t *connect_info, char *printe
         LOGD("ipp_cups_connect failed addr=%s port=%d", connect_info->printer_addr, ippPortNumber);
     }
 
-    cupsSetServerCertCB(NULL, NULL);
     return curl_http;
 }
 

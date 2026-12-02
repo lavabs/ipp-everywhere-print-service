@@ -140,6 +140,15 @@ http_t *ipp_cups_connect(const wprint_connect_info_t *info, char *printer_uri,
         unsigned int uriLength);
 
 /*
+ * Connect to host:port. For a secure connection the server's certificate chain is passed to the
+ * validator registered with ipp_set_certificate_validator(); the connection is refused if there
+ * is none or it rejects the chain. 'info' is optional and receives a certificate_checked callback.
+ */
+http_t *ipp_connect(const char *host, int port, bool secure, const wprint_connect_info_t *info);
+
+void ipp_set_certificate_validator(wprint_certificate_validator_t validator);
+
+/*
  * Executes a CUPS request with the given ipp request structure
  */
 ipp_t *ipp_doCupsRequest(http_t *http, ipp_t *request, char *http_resource, char *printer_uri);

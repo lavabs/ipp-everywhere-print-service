@@ -38,7 +38,9 @@ import android.widget.TextView;
 
 import com.android.bips.R;
 import com.android.bips.discovery.DiscoveredPrinter;
+import com.android.bips.BuiltInPrintService;
 import com.android.bips.discovery.ManualDiscovery;
+import com.android.bips.ipp.CertificateValidator;
 import com.android.bips.util.TransportPolicy;
 
 import java.util.regex.Matcher;
@@ -65,6 +67,8 @@ class AddManualPrinterDialog extends AlertDialog implements TextWatcher,
     private TextView mHostnameView;
     private Button mAddButton;
     private ProgressBar mProgressBar;
+    private long mAttemptStart;
+    private String mAttemptHost;
 
     AddManualPrinterDialog(Activity activity, ManualDiscovery discovery) {
         super(activity);
@@ -143,6 +147,8 @@ class AddManualPrinterDialog extends AlertDialog implements TextWatcher,
             // create a schemeless URI
             printerUri = Uri.parse("://" + uriString);
         }
+        mAttemptStart = System.currentTimeMillis();
+        mAttemptHost = printerUri.getHost();
         mDiscovery.addManualPrinter(printerUri, this);
     }
 
@@ -159,6 +165,24 @@ class AddManualPrinterDialog extends AlertDialog implements TextWatcher,
 
     @Override
     public void onNotFound() {
+        // A printer whose certificate was refused is not "missing": let the user decide about it
+        BuiltInPrintService service = BuiltInPrintService.getInstance();
+        CertificateValidator.Rejection rejection = service == null || mAttemptHost == null ? null
+                : service.getCertificateValidator().getRejectionForHost(mAttemptHost);
+        if (rejection != null && rejection.timeMillis >= mAttemptStart
+                && rejection.reason != CertificateValidator.Reason.MALFORMED) {
+            CertificateTrustDialog.create(getContext(), rejection,
+                    () -> {
+                        service.getCertificateValidator().trust(rejection, null);
+                        mProgressBar.setVisibility(View.VISIBLE);
+                        addPrinter();
+                    },
+                    () -> {
+                        service.getCertificateValidator().dismiss(rejection.host, rejection.port);
+                        error(getContext().getString(R.string.no_printer_found));
+                    }).show();
+            return;
+        }
         error(getContext().getString(R.string.no_printer_found));
     }
 

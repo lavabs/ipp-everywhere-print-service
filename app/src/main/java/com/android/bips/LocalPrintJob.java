@@ -29,6 +29,7 @@ import com.android.bips.discovery.MdnsDiscovery;
 import com.android.bips.ipp.Backend;
 import com.android.bips.ipp.CapabilitiesCache;
 import com.android.bips.ipp.CertificateStore;
+import com.android.bips.ipp.CertificateValidator;
 import com.android.bips.ipp.JobStatus;
 import com.android.bips.jni.BackendConstants;
 import com.android.bips.jni.LocalPrinterCapabilities;
@@ -68,6 +69,7 @@ class LocalPrintJob implements MdnsDiscovery.Listener,
     private DelayedAction mDiscoveryTimeout;
     private LocalPrinterCapabilities mCapabilities;
     private CertificateStore mCertificateStore;
+    private long mStartTime;
 
     /**
      * Construct the object; use {@link #start(Consumer)} to begin job processing.
@@ -96,6 +98,7 @@ class LocalPrintJob implements MdnsDiscovery.Listener,
             Log.w(TAG, "Invalid start state " + mState);
             return;
         }
+        mStartTime = System.currentTimeMillis();
         mPrintJob.start();
 
         // Acquire a lock so that WiFi isn't put to sleep while we send the job
@@ -119,7 +122,6 @@ class LocalPrintJob implements MdnsDiscovery.Listener,
     void restart() {
         if (DEBUG) Log.d(TAG, "restart() " + mPrintJob + " in state " + mState);
         if (mState == STATE_SECURITY) {
-            mCapabilities.certificate = mCertificateStore.get(mCapabilities.uuid);
             deliver();
         }
     }
@@ -213,11 +215,10 @@ class LocalPrintJob implements MdnsDiscovery.Listener,
         }
 
         if (DEBUG) Log.d(TAG, "deliver() to " + mPath);
-        if (mCapabilities.certificate != null && !IPPS_SCHEME.equals(mPath.getScheme())) {
-            mState = STATE_SECURITY;
-            mPrintJob.block(mPrintService.getString(R.string.printer_not_encrypted));
-            mPrintService.notifyCertificateChange(mCapabilities.name,
-                    mPrintJob.getInfo().getPrinterId(), mCapabilities.uuid, null);
+        if (!IPPS_SCHEME.equals(mPath.getScheme())
+                && mCertificateStore.hasPinForUuid(mCapabilities.uuid)) {
+            // This printer was trusted over ipps; never silently fall back to cleartext
+            finish(false, mPrintService.getString(R.string.printer_not_encrypted));
         } else {
             mState = STATE_DELIVERING;
             mPrintJob.start();
@@ -227,15 +228,6 @@ class LocalPrintJob implements MdnsDiscovery.Listener,
 
     private void handleJobStatus(JobStatus jobStatus) {
         if (DEBUG) Log.d(TAG, "onJobStatus() " + jobStatus);
-
-        byte[] certificate = jobStatus.getCertificate();
-        if (certificate != null && mCapabilities != null) {
-            // If there is no certificate, record this one
-            if (mCertificateStore.get(mCapabilities.uuid) == null) {
-                if (DEBUG) Log.d(TAG, "Recording new certificate");
-                mCertificateStore.put(mCapabilities.uuid, certificate);
-            }
-        }
 
         switch (jobStatus.getJobState()) {
             case BackendConstants.JOB_STATE_DONE:
@@ -252,9 +244,15 @@ class LocalPrintJob implements MdnsDiscovery.Listener,
                         finish(false, mPrintService.getString(R.string.unreadable_input));
                         break;
                     case BackendConstants.JOB_DONE_BAD_CERTIFICATE:
-                        handleBadCertificate(jobStatus);
+                        if (!handleBadCertificate()) {
+                            finish(false, mPrintService.getString(R.string.printer_bad_certificate));
+                        }
                         break;
                     default:
+                        // A certificate refusal during delivery surfaces as a generic failure
+                        if (handleBadCertificate()) {
+                            break;
+                        }
                         // Job failed
                         String errorMessage =
                                 (jobStatus.getBlockedReasonId() > 0)
@@ -284,18 +282,32 @@ class LocalPrintJob implements MdnsDiscovery.Listener,
         }
     }
 
-    private void handleBadCertificate(JobStatus jobStatus) {
-        byte[] certificate = jobStatus.getCertificate();
-
-        if (certificate == null) {
-            mPrintJob.fail(mPrintService.getString(R.string.printer_bad_certificate));
-        } else {
-            if (DEBUG) Log.d(TAG, "Certificate change detected.");
-            mState = STATE_SECURITY;
-            mPrintJob.block(mPrintService.getString(R.string.printer_bad_certificate));
-            mPrintService.notifyCertificateChange(mCapabilities.name,
-                    mPrintJob.getInfo().getPrinterId(), mCapabilities.uuid, certificate);
+    /**
+     * If the certificate validator refused the printer during this job, block the job and ask the
+     * user (through a notification that opens a details screen) whether to trust it.
+     *
+     * @return true if the job is now waiting for the user's decision
+     */
+    private boolean handleBadCertificate() {
+        if (mPath == null || mCapabilities == null || !IPPS_SCHEME.equals(mPath.getScheme())) {
+            return false;
         }
+        int port = mPath.getPort() == -1 ? DEFAULT_PORT_IPP : mPath.getPort();
+        CertificateValidator.Rejection rejection = mPrintService.getCertificateValidator()
+                .getRejection(mPath.getHost(), port);
+        if (rejection == null || rejection.timeMillis < mStartTime
+                || rejection.reason == CertificateValidator.Reason.MALFORMED) {
+            return false;
+        }
+        mState = STATE_SECURITY;
+        String message = mPrintService.getString(
+                rejection.reason == CertificateValidator.Reason.PIN_MISMATCH
+                        ? R.string.certificate_changed_request
+                        : R.string.certificate_untrusted_request);
+        mPrintJob.block(message);
+        mPrintService.notifyCertificateProblem(mCapabilities.name,
+                mPrintJob.getInfo().getPrinterId(), mPath.getHost(), port, message);
+        return true;
     }
 
     /**

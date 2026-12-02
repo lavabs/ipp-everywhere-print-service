@@ -162,6 +162,8 @@ typedef struct {
     /* A buffer of bytes containing the certificate received while setting up this job, if any. */
     uint8 *certificate;
     int certificate_len;
+    /* True once the certificate validator has rejected the server's chain for this job */
+    bool certificate_rejected;
 } _job_queue_t;
 
 /*
@@ -504,6 +506,8 @@ static int _recycle_handle(wJob_t job_handle) {
             free(jq->certificate);
             jq->certificate = NULL;
         }
+        jq->certificate_len = 0;
+        jq->certificate_rejected = false;
         return OK;
     } else {
         return ERROR;
@@ -754,57 +758,36 @@ static int _start_status_thread(_job_queue_t *jq) {
 }
 
 /*
- * Return true unless the server gave an unexpected certificate
+ * Return true unless the certificate validator rejected the server's chain
  */
 static bool _is_certificate_allowed(_job_queue_t *jq) {
-    int result = true;
-
-    // Compare certificates if both are known
-    if (jq->job_params.certificate && jq->certificate) {
-        if (jq->job_params.certificate_len != jq->certificate_len) {
-            LOGD("_is_certificate_allowed: certificate length mismatch allowed=%d, received=%d",
-                jq->job_params.certificate_len, jq->certificate_len);
-            result = false;
-        } else if (0 != memcmp(jq->job_params.certificate, jq->certificate, jq->certificate_len)) {
-            LOGD("_is_certificate_allowed: certificate content mismatch");
-            result = false;
-        } else {
-            LOGD("_is_certificate_allowed: certificate match, len=%d",
-                jq->job_params.certificate_len);
-        }
-    }
-
-    return result;
+    return !jq->certificate_rejected;
 }
 
 /*
- * Callback from lower layers containing certificate data, if any.
+ * Notification from lower layers about the server certificate and the validator's decision.
  */
-static int _validate_certificate(wprint_connect_info_t *connect_info, uint8 *data, int data_len) {
+static void _certificate_checked(wprint_connect_info_t *connect_info, const uint8 *leaf,
+        int leaf_len, bool accepted) {
     _job_queue_t *jq = connect_info->user;
-    LOGD("_validate_certificate: %s://%s:%d%s handling server cert len=%d for job %ld",
-        connect_info->uri_scheme, connect_info->printer_addr, connect_info->port_num,
-        connect_info->uri_path, data_len, jq->job_handle);
 
-    // Free any old certificate we have and save new certificate data
     if (jq->certificate) {
         free(jq->certificate);
         jq->certificate = NULL;
+        jq->certificate_len = 0;
     }
-    jq->certificate = (uint8 *)malloc(data_len);
-    int error = 0;
-    if (jq->certificate == NULL) {
-        LOGD("_validate_certificate: malloc failed");
-        error = -1;
-    } else {
-        memcpy(jq->certificate, data, data_len);
-        jq->certificate_len = data_len;
-        if (!_is_certificate_allowed(jq)) {
-            LOGD("_validate_certificate: received certificate disallowed.");
-            error = -1;
+    jq->certificate_rejected = !accepted;
+    if (leaf != NULL && leaf_len > 0) {
+        jq->certificate = (uint8 *)malloc(leaf_len);
+        if (jq->certificate != NULL) {
+            memcpy(jq->certificate, leaf, leaf_len);
+            jq->certificate_len = leaf_len;
         }
     }
-    return error;
+}
+
+void wprintSetCertificateValidator(wprint_certificate_validator_t validator) {
+    ipp_set_certificate_validator(validator);
 }
 
 /*
@@ -818,10 +801,10 @@ static void _initialize_status_ifc(_job_queue_t *jq) {
     if (jq->use_secure_uri) {
         connect_info.uri_scheme = IPPS_PREFIX;
         connect_info.user = jq;
-        connect_info.validate_certificate = _validate_certificate;
+        connect_info.certificate_checked = _certificate_checked;
     } else {
         connect_info.uri_scheme = IPP_PREFIX;
-        connect_info.validate_certificate = NULL;
+        connect_info.certificate_checked = NULL;
     }
     connect_info.timeout = DEFAULT_IPP_TIMEOUT;
     connect_info.requesting_user_name = jq->job_params.job_originating_user_name;

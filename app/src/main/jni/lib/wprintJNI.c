@@ -1877,6 +1877,62 @@ static void _wprint_callback_fn(wJob_t job_handle, void *param) {
     }
 }
 
+static jclass _CertificateValidatorClass = NULL;
+static jmethodID _CertificateValidatorMethod__validate = NULL;
+
+/*
+ * Ask the Java CertificateValidator whether an ipps server's certificate chain is acceptable.
+ * Returns 0 to accept; anything else, including any failure along the way, rejects.
+ */
+static int _jni_validate_certificate(const char *host, int port, const uint8 *const *chain,
+        const int *chain_lens, int chain_count) {
+    int needDetach = 0;
+    JNIEnv *env;
+    int result = -1;
+
+    if (_JVM == NULL || _CertificateValidatorClass == NULL || host == NULL || chain_count <= 0) {
+        return -1;
+    }
+    if ((*_JVM)->GetEnv(_JVM, (void **) &env, JNI_VERSION_1_6) < 0) {
+        needDetach = 1;
+        if ((*_JVM)->AttachCurrentThread(_JVM, &env, NULL) < 0) {
+            return -1;
+        }
+    }
+
+    jstring jhost = (*env)->NewStringUTF(env, host);
+    jclass byteArrayClass = (*env)->FindClass(env, "[B");
+    jobjectArray jchain = (jhost != NULL && byteArrayClass != NULL)
+            ? (*env)->NewObjectArray(env, chain_count, byteArrayClass, NULL) : NULL;
+    if (jchain != NULL) {
+        int i;
+        for (i = 0; i < chain_count; i++) {
+            jbyteArray bytes = (*env)->NewByteArray(env, chain_lens[i]);
+            if (bytes == NULL) {
+                break;
+            }
+            (*env)->SetByteArrayRegion(env, bytes, 0, chain_lens[i], (const jbyte *) chain[i]);
+            (*env)->SetObjectArrayElement(env, jchain, i, bytes);
+            (*env)->DeleteLocalRef(env, bytes);
+        }
+        if (i == chain_count) {
+            result = (*env)->CallStaticIntMethod(env, _CertificateValidatorClass,
+                    _CertificateValidatorMethod__validate, jhost, (jint) port, jchain);
+        }
+    }
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        result = -1;
+    }
+    if (jchain != NULL) (*env)->DeleteLocalRef(env, jchain);
+    if (byteArrayClass != NULL) (*env)->DeleteLocalRef(env, byteArrayClass);
+    if (jhost != NULL) (*env)->DeleteLocalRef(env, jhost);
+    if (needDetach) {
+        (*_JVM)->DetachCurrentThread(_JVM);
+    }
+    return result;
+}
+
 /*
  * Initialize wprint JNI
  */
@@ -1893,6 +1949,22 @@ JNIEXPORT jint JNICALL Java_com_android_bips_ipp_Backend_nativeInit(
     g_API_version = apiVersion;
 
     _initJNI(env, callbackReceiver, fakeDir);
+
+    // Every ipps connection is validated by the Java CertificateValidator
+    if (_CertificateValidatorClass == NULL) {
+        jclass local = (*env)->FindClass(env, "com/android/bips/ipp/CertificateValidator");
+        if (local != NULL) {
+            _CertificateValidatorMethod__validate = (*env)->GetStaticMethodID(env, local,
+                    "validate", "(Ljava/lang/String;I[[B)I");
+            _CertificateValidatorClass = (*env)->NewGlobalRef(env, local);
+            (*env)->DeleteLocalRef(env, local);
+        }
+        if (_CertificateValidatorMethod__validate == NULL) {
+            _CertificateValidatorClass = NULL;
+            if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        }
+    }
+    wprintSetCertificateValidator(_jni_validate_certificate);
 
     // initialize wprint library
     result = wprintInit();
@@ -1928,12 +2000,13 @@ JNIEXPORT jint JNICALL Java_com_android_bips_ipp_Backend_nativeGetCapabilities(
     printer_capabilities_t caps;
     wprint_connect_info_t connect_info;
 
+    memset(&connect_info, 0, sizeof(connect_info));
     connect_info.printer_addr = copyToNewString(env, address);
     connect_info.uri_path = copyToNewString(env, httpResource);
     connect_info.uri_scheme = copyToNewString(env, uriScheme);
     connect_info.port_num = port;
     connect_info.timeout = timeout;
-    connect_info.validate_certificate = NULL;
+    connect_info.certificate_checked = NULL;
 
     LOGI("nativeGetCapabilities for %s JNIenv is %p", connect_info.printer_addr, env);
 

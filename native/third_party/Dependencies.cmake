@@ -85,11 +85,19 @@ set_target_properties(OpenSSL::SSL PROPERTIES
 add_dependencies(OpenSSL::SSL openssl_ext)
 
 # ----------------------------------------------------------------- libcups
+find_package(Git REQUIRED)
+file(GLOB CUPS_PATCHES "${CMAKE_CURRENT_LIST_DIR}/patches/cups-*.patch")
+list(SORT CUPS_PATCHES)
+set(CUPS_PATCH_COMMAND "")
+foreach(patch IN LISTS CUPS_PATCHES)
+  list(APPEND CUPS_PATCH_COMMAND COMMAND ${GIT_EXECUTABLE} apply --verbose -p1 "${patch}")
+endforeach()
 FetchContent_Declare(cups_src
   URL ${CUPS_URL}
   URL_HASH SHA256=${CUPS_SHA256}
   DOWNLOAD_DIR "${WPRINT_DOWNLOAD_DIR}"
-  DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  PATCH_COMMAND ${CUPS_PATCH_COMMAND})
 FetchContent_MakeAvailable(cups_src)
 
 set(CUPS_CORE_SOURCES

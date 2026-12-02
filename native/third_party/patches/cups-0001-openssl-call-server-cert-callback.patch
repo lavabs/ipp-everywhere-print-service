@@ -1,0 +1,40 @@
+--- a/cups/tls-openssl.c	2026-12-02 15:31:38.182327386 +0100
++++ b/cups/tls-openssl.c	2026-12-02 15:32:05.410212362 +0100
+@@ -1206,6 +1206,37 @@
+ 
+       return (-1);
+     }
++
++    // IPP Everywhere Print Service: stock CUPS never calls the server certificate
++    // callback in this backend (only tls-darwin.c does), so a client would accept any
++    // certificate. Call it here, and fail closed if no callback is installed or it
++    // rejects the chain.
++    {
++      _cups_globals_t *cg = _cupsGlobals();
++      cups_array_t    *peer_credentials = NULL;
++      int             cert_error = -1;
++
++      if (cg->server_cert_cb && !httpCopyCredentials(http, &peer_credentials) &&
++          peer_credentials && cupsArrayCount(peer_credentials) > 0)
++        cert_error = (cg->server_cert_cb)(http, http->tls, peer_credentials, cg->server_cert_data);
++
++      httpFreeCredentials(peer_credentials);
++
++      if (cert_error)
++      {
++        _cupsSetError(IPP_STATUS_ERROR_CUPS_PKI, _("Server certificate rejected."), 1);
++
++        http->status = HTTP_STATUS_ERROR;
++        http->error  = EPIPE;
++
++        SSL_CTX_free(context);
++
++        SSL_free(http->tls);
++        http->tls = NULL;
++
++        return (-1);
++      }
++    }
+   }
+   else
+   {

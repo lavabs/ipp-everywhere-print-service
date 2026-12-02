@@ -48,6 +48,8 @@ import com.android.bips.discovery.NsdResolveQueue;
 import com.android.bips.ipp.Backend;
 import com.android.bips.ipp.CapabilitiesCache;
 import com.android.bips.ipp.CertificateStore;
+import com.android.bips.ipp.CertificateValidator;
+import com.android.bips.ui.CertificateTrustActivity;
 import com.android.bips.util.BroadcastMonitor;
 import com.android.bips.util.NetworkMonitor;
 import com.android.bips.util.PrintServiceSettings;
@@ -61,13 +63,6 @@ public class BuiltInPrintService extends PrintService {
     private static final String CHANNEL_ID_SECURITY = "security";
     private static final String TAG_CERTIFICATE_REQUEST =
             BuiltInPrintService.class.getCanonicalName() + ".CERTIFICATE_REQUEST";
-    private static final String ACTION_CERTIFICATE_ACCEPT =
-            BuiltInPrintService.class.getCanonicalName() + ".CERTIFICATE_ACCEPT";
-    private static final String ACTION_CERTIFICATE_REJECT =
-            BuiltInPrintService.class.getCanonicalName() + ".CERTIFICATE_REJECT";
-    private static final String EXTRA_CERTIFICATE = "certificate";
-    private static final String EXTRA_PRINTER_ID = "printer-id";
-    private static final String EXTRA_PRINTER_UUID = "printer-uuid";
     private static final int CERTIFICATE_REQUEST_ID = 1000;
 
     // Present because local activities can bind, but cannot access this object directly
@@ -78,6 +73,7 @@ public class BuiltInPrintService extends PrintService {
     private ManualDiscovery mManualDiscovery;
     private CapabilitiesCache mCapabilitiesCache;
     private CertificateStore mCertificateStore;
+    private CertificateValidator mCertificateValidator;
     private JobQueue mJobQueue;
     private Handler mMainHandler;
     private Backend mBackend;
@@ -111,6 +107,8 @@ public class BuiltInPrintService extends PrintService {
         mSettings = new PrintServiceSettings(this);
         mBackend = new Backend(this);
         mCertificateStore = new CertificateStore(this);
+        mCertificateValidator = CertificateValidator.withSystemTrust(mCertificateStore);
+        CertificateValidator.install(mCertificateValidator);
         mCapabilitiesCache = new CapabilitiesCache(this, mBackend,
                 CapabilitiesCache.DEFAULT_MAX_CONCURRENT);
 
@@ -229,6 +227,23 @@ public class BuiltInPrintService extends PrintService {
     }
 
     /**
+     * Return the validator that decides whether an ipps printer's certificate is acceptable
+     */
+    public CertificateValidator getCertificateValidator() {
+        return mCertificateValidator;
+    }
+
+    /** Restart a print job that is blocked waiting for the user's decision about a certificate. */
+    public void restartJob(PrinterId printerId) {
+        mJobQueue.restart(printerId);
+    }
+
+    /** Cancel print jobs for a printer. */
+    public void cancelJobs(PrinterId printerId) {
+        mJobQueue.cancel(printerId);
+    }
+
+    /**
      * Return the main handler for posting {@link Runnable} objects to the main UI
      */
     public Handler getMainHandler() {
@@ -280,43 +295,19 @@ public class BuiltInPrintService extends PrintService {
     }
 
     /**
-     * Notify the user of a certificate change (could be a MITM attack) and allow response.
-     *
-     * When certificate is null, the printer is being downgraded to no-encryption.
+     * Tell the user that a printer's certificate needs a decision. The notification only opens
+     * the details screen; trust is never granted from the notification itself.
      */
-    void notifyCertificateChange(String printerName, PrinterId printerId, String printerUuid,
-                                 byte[] certificate) {
-        String message;
-        if (certificate == null) {
-            message = getString(R.string.not_encrypted_request);
-        } else {
-            message = getString(R.string.certificate_update_request);
-        }
-
-        Intent rejectIntent = new Intent(this, BuiltInPrintService.class)
-                .setAction(ACTION_CERTIFICATE_REJECT)
-                .putExtra(EXTRA_PRINTER_ID, printerId);
-        PendingIntent pendingRejectIntent = PendingIntent.getService(this, CERTIFICATE_REQUEST_ID,
-                rejectIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Action rejectAction = new Notification.Action.Builder(
-                Icon.createWithResource(this, R.drawable.ic_printservice),
-                getString(R.string.reject), pendingRejectIntent).build();
-
-        PendingIntent deleteIntent = PendingIntent.getService(this, CERTIFICATE_REQUEST_ID,
-                rejectIntent,  PendingIntent.FLAG_IMMUTABLE);
-
-        Intent acceptIntent = new Intent(this, BuiltInPrintService.class)
-                .setAction(ACTION_CERTIFICATE_ACCEPT)
-                .putExtra(EXTRA_PRINTER_UUID, printerUuid)
-                .putExtra(EXTRA_PRINTER_ID, printerId);
-        if (certificate != null) {
-            acceptIntent.putExtra(EXTRA_CERTIFICATE, certificate);
-        }
-        PendingIntent pendingAcceptIntent = PendingIntent.getService(this, CERTIFICATE_REQUEST_ID,
-                acceptIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Action acceptAction = new Notification.Action.Builder(
-                Icon.createWithResource(this, R.drawable.ic_printservice),
-                getString(R.string.accept), pendingAcceptIntent).build();
+    void notifyCertificateProblem(String printerName, PrinterId printerId, String host, int port,
+            String message) {
+        Intent intent = new Intent(this, CertificateTrustActivity.class)
+                .putExtra(CertificateTrustActivity.EXTRA_HOST, host)
+                .putExtra(CertificateTrustActivity.EXTRA_PORT, port)
+                .putExtra(CertificateTrustActivity.EXTRA_PRINTER_ID, printerId)
+                .putExtra(CertificateTrustActivity.EXTRA_PRINTER_NAME, printerName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, CERTIFICATE_REQUEST_ID,
+                intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Notification notification = new Notification.Builder(this, CHANNEL_ID_SECURITY)
                 .setContentTitle(printerName)
@@ -324,9 +315,7 @@ public class BuiltInPrintService extends PrintService {
                 .setStyle(new Notification.BigTextStyle().bigText(message))
                 .setContentText(message)
                 .setAutoCancel(true)
-                .addAction(rejectAction)
-                .addAction(acceptAction)
-                .setDeleteIntent(deleteIntent)
+                .setContentIntent(pendingIntent)
                 .build();
 
         NotificationManager manager = (NotificationManager) getSystemService(
@@ -334,29 +323,10 @@ public class BuiltInPrintService extends PrintService {
         manager.notify(TAG_CERTIFICATE_REQUEST, CERTIFICATE_REQUEST_ID, notification);
     }
 
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        if (DEBUG) Log.d(TAG, "Received action=" + intent.getAction());
+    /** Remove the certificate notification once the user has decided. */
+    public void clearCertificateNotification() {
         NotificationManager manager = (NotificationManager) getSystemService(
                 Context.NOTIFICATION_SERVICE);
-        if (ACTION_CERTIFICATE_ACCEPT.equals(intent.getAction())) {
-            byte[] certificate = intent.getByteArrayExtra(EXTRA_CERTIFICATE);
-            PrinterId printerId = intent.getParcelableExtra(EXTRA_PRINTER_ID, PrinterId.class);
-            String printerUuid = intent.getStringExtra(EXTRA_PRINTER_UUID);
-            if (certificate != null) {
-                mCertificateStore.put(printerUuid, certificate);
-            } else {
-                mCertificateStore.remove(printerUuid);
-            }
-            // Restart the job with the updated certificate in place
-            mJobQueue.restart(printerId);
-            manager.cancel(TAG_CERTIFICATE_REQUEST, CERTIFICATE_REQUEST_ID);
-        } else if (ACTION_CERTIFICATE_REJECT.equals(intent.getAction())) {
-            // Cancel any job in certificate state for this uuid
-            PrinterId printerId = intent.getParcelableExtra(EXTRA_PRINTER_ID, PrinterId.class);
-            mJobQueue.cancel(printerId);
-            manager.cancel(TAG_CERTIFICATE_REQUEST, CERTIFICATE_REQUEST_ID);
-        }
-        return START_NOT_STICKY;
+        manager.cancel(TAG_CERTIFICATE_REQUEST, CERTIFICATE_REQUEST_ID);
     }
 }

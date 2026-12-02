@@ -220,9 +220,13 @@ struct wprint_connect_info_st {
     int port_num;
     /* Timeout per retry in milliseconds */
     long timeout;
-    /* Return non-0 if the received certificate is not acceptable. */
-    int (*validate_certificate)(struct wprint_connect_info_st *connect_info,
-                                uint8 *data, int data_len);
+    /*
+     * Optional notification, called after the registered certificate validator has decided about
+     * the server's chain. It cannot veto the decision: every ipps connection is validated by the
+     * validator registered with wprintSetCertificateValidator(), and fails if none is registered.
+     */
+    void (*certificate_checked)(struct wprint_connect_info_st *connect_info,
+                                const uint8 *leaf, int leaf_len, bool accepted);
     /* User-supplied data. */
     void *user;
     const char *requesting_user_name;
@@ -302,6 +306,19 @@ typedef struct {
  * Returns the number of plugins found or ERROR.
  */
 int wprintInit(void);
+
+/*
+ * Decide whether the certificate chain presented by an ipps server is acceptable for the host and
+ * port that were requested. The chain is leaf first, each certificate PEM or DER encoded. Return
+ * 0 to accept and any other value to reject the connection. Must be thread safe.
+ */
+typedef int (*wprint_certificate_validator_t)(const char *host, int port,
+        const uint8 *const *chain, const int *chain_lens, int chain_count);
+
+/*
+ * Register the certificate validator. Until one is registered, every ipps connection is refused.
+ */
+void wprintSetCertificateValidator(wprint_certificate_validator_t validator);
 
 /*
  * Call to test if wprint is running or has been shut down.
