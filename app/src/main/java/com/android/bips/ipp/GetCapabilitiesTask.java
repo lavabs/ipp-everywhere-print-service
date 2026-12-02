@@ -23,7 +23,6 @@ import android.util.Log;
 
 import com.android.bips.jni.BackendConstants;
 import com.android.bips.jni.LocalPrinterCapabilities;
-import com.android.bips.stats.StatsAsyncLogger;
 import com.android.bips.util.PriorityLock;
 
 import java.io.IOException;
@@ -123,9 +122,6 @@ public class GetCapabilitiesTask extends AsyncTask<Void, Void, LocalPrinterCapab
             Log.d(TAG, "callNativeGetCapabilities uri=" + mUri + " status=" + status
                     + " (" + (System.currentTimeMillis() - start) + "ms)");
         }
-
-        final Boolean isSecure = mUri.getScheme().equals("ipps");
-        StatsAsyncLogger.INSTANCE.RequestPrinterCapabilitiesStatus(status, isSecure);
 
         return status == BackendConstants.STATUS_OK ? printerCaps : null;
     }

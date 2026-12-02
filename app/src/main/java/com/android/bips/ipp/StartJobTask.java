@@ -39,7 +39,6 @@ import android.view.Gravity;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.bips.ImagePrintActivity;
-import com.android.bips.flags.Flags;
 import com.android.bips.jni.BackendConstants;
 import com.android.bips.jni.LocalJobParams;
 import com.android.bips.jni.LocalPrinterCapabilities;
@@ -349,19 +348,12 @@ class StartJobTask extends AsyncTask<Void, Void, Integer> {
     }
 
     private String getMediaType() {
-        if (Flags.useMediaColReady()) {
-            return getMediaTypeNew(
-                    mCapabilities.supportedMediaTypes,
-                    mDocInfo.getContentType() == PrintDocumentInfo.CONTENT_TYPE_PHOTO,
-                    mCapabilities.mMediaColReadySizeTypePairs,
-                    mMediaSizes.toMediaCode(mJobInfo.getAttributes().getMediaSize())
-            );
-        } else {
-            return getMediaTypeOld(
-                    mCapabilities.supportedMediaTypes,
-                    mDocInfo.getContentType() == PrintDocumentInfo.CONTENT_TYPE_PHOTO
-            );
-        }
+        return getMediaTypeNew(
+                mCapabilities.supportedMediaTypes,
+                mDocInfo.getContentType() == PrintDocumentInfo.CONTENT_TYPE_PHOTO,
+                mCapabilities.mMediaColReadySizeTypePairs,
+                mMediaSizes.toMediaCode(mJobInfo.getAttributes().getMediaSize())
+        );
     }
 
     @VisibleForTesting

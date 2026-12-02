@@ -37,7 +37,7 @@ class MarkerAdapterTest {
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
-        context.setTheme(R.style.Theme_AppCompat) // Use a theme that has basic styles.
+        context.setTheme(androidx.appcompat.R.style.Theme_AppCompat) // Use a theme that has basic styles.
         parent = LinearLayout(context)
     }
 

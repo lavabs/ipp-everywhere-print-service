@@ -23,14 +23,10 @@ import android.print.PrinterCapabilitiesInfo;
 import android.print.PrinterId;
 import android.print.PrinterInfo;
 import android.util.Log;
-import android.widget.Toast;
 
-import com.android.bips.discovery.ConnectionListener;
 import com.android.bips.discovery.DiscoveredPrinter;
 import com.android.bips.ipp.CapabilitiesCache;
 import com.android.bips.jni.LocalPrinterCapabilities;
-import com.android.bips.p2p.P2pPrinterConnection;
-import com.android.bips.p2p.P2pUtils;
 import com.android.bips.ui.MoreOptionsActivity;
 
 import java.net.InetAddress;
@@ -53,7 +49,6 @@ class LocalPrinter implements CapabilitiesCache.OnLocalPrinterCapabilities {
     private boolean mTracking = false;
     private LocalPrinterCapabilities mCapabilities;
     private DiscoveredPrinter mDiscoveredPrinter;
-    private P2pPrinterConnection mTrackingConnection;
 
     LocalPrinter(BuiltInPrintService printService, LocalDiscoverySession session,
             DiscoveredPrinter discoveredPrinter) {
@@ -85,16 +80,7 @@ class LocalPrinter implements CapabilitiesCache.OnLocalPrinterCapabilities {
     /** Create a PrinterInfo from this record or null if not possible */
     PrinterInfo createPrinterInfo(boolean knownGood) {
         if (mCapabilities == null) {
-            if (P2pUtils.isP2p(mDiscoveredPrinter)) {
-                // Allow user to select a P2P to establish a connection
-                PrinterInfo.Builder builder = new PrinterInfo.Builder(
-                        mPrinterId, mDiscoveredPrinter.name,
-                        PrinterInfo.STATUS_IDLE)
-                        .setIconResourceId(R.drawable.ic_printer)
-                        .setDescription(mPrintService.getDescription(mDiscoveredPrinter))
-                        .setInfoIntent(getMoreOptionsActivityPendingIntent());
-                return builder.build();
-            } else if (!knownGood) {
+            if (!knownGood) {
                 // Ignore unknown LAN printers with no caps
                 return null;
             }
@@ -174,12 +160,8 @@ class LocalPrinter implements CapabilitiesCache.OnLocalPrinterCapabilities {
         } else {
             // Announce printer and fetch capabilities immediately if possible
             mSession.handlePrinter(this);
-            if (!P2pUtils.isP2p(mDiscoveredPrinter)) {
-                mPrintService.getCapabilitiesCache().request(mDiscoveredPrinter,
-                        mSession.isPriority(mPrinterId), this);
-            } else if (mTracking) {
-                startTracking();
-            }
+            mPrintService.getCapabilitiesCache().request(mDiscoveredPrinter,
+                    mSession.isPriority(mPrinterId), this);
         }
     }
 
@@ -193,44 +175,12 @@ class LocalPrinter implements CapabilitiesCache.OnLocalPrinterCapabilities {
 
     private void startTracking() {
         mTracking = true;
-        if (mTrackingConnection != null) {
-            return;
-        }
-
-        // For any P2P printer, obtain a connection
-        if (P2pUtils.isP2p(mDiscoveredPrinter)
-                || P2pUtils.isOnConnectedInterface(mPrintService, mDiscoveredPrinter)) {
-            ConnectionListener listener = new ConnectionListener() {
-                @Override
-                public void onConnectionComplete(DiscoveredPrinter printer) {
-                    if (DEBUG) Log.d(TAG, "connection complete " + printer);
-                    if (printer == null) {
-                        mTrackingConnection = null;
-                    }
-                }
-
-                @Override
-                public void onConnectionDelayed(boolean delayed) {
-                    if (DEBUG) Log.d(TAG, "connection delayed=" + delayed);
-                    if (delayed) {
-                        Toast.makeText(mPrintService, R.string.connect_hint_text,
-                                Toast.LENGTH_LONG).show();
-                    }
-                }
-            };
-            mTrackingConnection = new P2pPrinterConnection(mPrintService,
-                    mDiscoveredPrinter, listener);
-        }
     }
 
     /**
      * Stop tracking this printer
      */
     void stopTracking() {
-        if (mTrackingConnection != null) {
-            mTrackingConnection.close();
-            mTrackingConnection = null;
-        }
         mTracking = false;
     }
 
@@ -255,11 +205,6 @@ class LocalPrinter implements CapabilitiesCache.OnLocalPrinterCapabilities {
     /** Return whether or not this printer was manually added */
     public boolean isManual() {
         return mDiscoveredPrinter.isManual;
-    }
-
-    /** Return whether or not this printer is P2P */
-    public boolean isP2p() {
-        return P2pUtils.isP2p(mDiscoveredPrinter);
     }
 
     @Override

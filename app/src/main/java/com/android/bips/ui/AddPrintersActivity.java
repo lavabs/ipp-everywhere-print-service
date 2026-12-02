@@ -22,8 +22,6 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.MenuItem;
 
-import com.android.bips.P2pPermissionManager;
-
 /**
  * Launched by system in response to an Add Printer request
  */
@@ -52,15 +50,5 @@ public class AddPrintersActivity extends Activity {
                 return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                                           int[] grantResults) {
-        // Update permission status on any change requested by a fragment.
-        if (requestCode == P2pPermissionManager.REQUEST_P2P_PERMISSION_CODE) {
-            new P2pPermissionManager(this).applyPermissionChange(true);
-        }
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 }

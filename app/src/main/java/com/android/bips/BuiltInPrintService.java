@@ -44,13 +44,9 @@ import com.android.bips.discovery.ManualDiscovery;
 import com.android.bips.discovery.MdnsDiscovery;
 import com.android.bips.discovery.MultiDiscovery;
 import com.android.bips.discovery.NsdResolveQueue;
-import com.android.bips.discovery.P2pDiscovery;
 import com.android.bips.ipp.Backend;
 import com.android.bips.ipp.CapabilitiesCache;
 import com.android.bips.ipp.CertificateStore;
-import com.android.bips.p2p.P2pMonitor;
-import com.android.bips.p2p.P2pUtils;
-import com.android.bips.stats.StatsAsyncLogger;
 import com.android.bips.util.BroadcastMonitor;
 
 import java.lang.ref.WeakReference;
@@ -59,7 +55,6 @@ public class BuiltInPrintService extends PrintService {
     private static final String TAG = BuiltInPrintService.class.getSimpleName();
     private static final boolean DEBUG = false;
     private static final int IPP_PRINTER_DELAY = 150;
-    private static final int P2P_DISCOVERY_DELAY = 1000;
     private static final String CHANNEL_ID_SECURITY = "security";
     private static final String TAG_CERTIFICATE_REQUEST =
             BuiltInPrintService.class.getCanonicalName() + ".CERTIFICATE_REQUEST";
@@ -67,21 +62,15 @@ public class BuiltInPrintService extends PrintService {
             BuiltInPrintService.class.getCanonicalName() + ".CERTIFICATE_ACCEPT";
     private static final String ACTION_CERTIFICATE_REJECT =
             BuiltInPrintService.class.getCanonicalName() + ".CERTIFICATE_REJECT";
-    public static final String ACTION_P2P_PERMISSION_CANCEL =
-            BuiltInPrintService.class.getCanonicalName() + ".P2P_PERMISSION_CANCEL";
-    public static final String ACTION_P2P_DISABLE =
-            BuiltInPrintService.class.getCanonicalName() + ".ACTION_P2P_DISABLE";
     private static final String EXTRA_CERTIFICATE = "certificate";
     private static final String EXTRA_PRINTER_ID = "printer-id";
     private static final String EXTRA_PRINTER_UUID = "printer-uuid";
     private static final int CERTIFICATE_REQUEST_ID = 1000;
-    public static final int P2P_PERMISSION_REQUEST_ID = 1001;
 
     // Present because local activities can bind, but cannot access this object directly
     private static WeakReference<BuiltInPrintService> sInstance;
 
     private MultiDiscovery mAllDiscovery;
-    private P2pDiscovery mP2pDiscovery;
     private Discovery mMdnsDiscovery;
     private ManualDiscovery mManualDiscovery;
     private CapabilitiesCache mCapabilitiesCache;
@@ -90,9 +79,7 @@ public class BuiltInPrintService extends PrintService {
     private Handler mMainHandler;
     private Backend mBackend;
     private WifiManager.WifiLock mWifiLock;
-    private P2pMonitor mP2pMonitor;
     private NsdResolveQueue mNsdResolveQueue;
-    private P2pPermissionManager mP2pPermissionManager;
 
     /**
      * Return the current print service instance, if running
@@ -112,17 +99,13 @@ public class BuiltInPrintService extends PrintService {
             }
         }
         super.onCreate();
-        StatsAsyncLogger.INSTANCE.startLogging();
         createNotificationChannel();
-        mP2pPermissionManager = new P2pPermissionManager(this);
-        mP2pPermissionManager.reset();
 
         sInstance = new WeakReference<>(this);
         mBackend = new Backend(this);
         mCertificateStore = new CertificateStore(this);
         mCapabilitiesCache = new CapabilitiesCache(this, mBackend,
                 CapabilitiesCache.DEFAULT_MAX_CONCURRENT);
-        mP2pMonitor = new P2pMonitor(this);
 
         NsdManager nsdManager = (NsdManager) getSystemService(Context.NSD_SERVICE);
         mNsdResolveQueue = new NsdResolveQueue(this, nsdManager);
@@ -132,12 +115,9 @@ public class BuiltInPrintService extends PrintService {
         Discovery ippsDiscovery = new MdnsDiscovery(this, MdnsDiscovery.SCHEME_IPPS);
         mMdnsDiscovery = new MultiDiscovery(ippsDiscovery, new DelayedDiscovery(ippDiscovery, 0,
                 IPP_PRINTER_DELAY));
-        mP2pDiscovery = new P2pDiscovery(this);
         mManualDiscovery = new ManualDiscovery(this);
 
-        // Delay P2P discovery so that all others are found first
-        mAllDiscovery = new MultiDiscovery(mMdnsDiscovery, mManualDiscovery, new DelayedDiscovery(
-                mP2pDiscovery, P2P_DISCOVERY_DELAY, 0));
+        mAllDiscovery = new MultiDiscovery(mMdnsDiscovery, mManualDiscovery);
 
         mJobQueue = new JobQueue();
         mMainHandler = new Handler(getMainLooper());
@@ -148,14 +128,11 @@ public class BuiltInPrintService extends PrintService {
     @Override
     public void onDestroy() {
         if (DEBUG) Log.d(TAG, "onDestroy()");
-        mP2pPermissionManager.closeNotification();
         mCapabilitiesCache.close();
-        mP2pMonitor.stopAll();
         mBackend.close();
         unlockWifi();
         sInstance = null;
         mMainHandler.removeCallbacksAndMessages(null);
-        StatsAsyncLogger.INSTANCE.stopLogging();
         super.onDestroy();
     }
 
@@ -203,31 +180,10 @@ public class BuiltInPrintService extends PrintService {
     }
 
     /**
-     * Return the global object for Wi-Fi Direct printer discoveries
-     */
-    public P2pDiscovery getP2pDiscovery() {
-        return mP2pDiscovery;
-    }
-
-    /**
-     * Return the global object for general Wi-Fi Direct management
-     */
-    public P2pMonitor getP2pMonitor() {
-        return mP2pMonitor;
-    }
-
-    /**
      * Return the global {@link NsdResolveQueue}
      */
     public NsdResolveQueue getNsdResolveQueue() {
         return mNsdResolveQueue;
-    }
-
-    /**
-     * Return a general {@link P2pPermissionManager}
-     */
-    public P2pPermissionManager getP2pPermissionManager() {
-        return mP2pPermissionManager;
     }
 
     /**
@@ -268,10 +224,6 @@ public class BuiltInPrintService extends PrintService {
      * Return a friendly description string including host and (if present) location
      */
     public String getDescription(DiscoveredPrinter printer) {
-        if (P2pUtils.isP2p(printer) || P2pUtils.isOnConnectedInterface(this, printer)) {
-            return getString(R.string.wifi_direct);
-        }
-
         String host = printer.getHost();
         if (!TextUtils.isEmpty(printer.location)) {
             return getString(R.string.printer_description, host, printer.location);
@@ -383,11 +335,6 @@ public class BuiltInPrintService extends PrintService {
             PrinterId printerId = intent.getParcelableExtra(EXTRA_PRINTER_ID, PrinterId.class);
             mJobQueue.cancel(printerId);
             manager.cancel(TAG_CERTIFICATE_REQUEST, CERTIFICATE_REQUEST_ID);
-        } else if (ACTION_P2P_PERMISSION_CANCEL.equals(intent.getAction())) {
-            // Inform p2pPermissionManager the user canceled the notification (non-permanent)
-            mP2pPermissionManager.applyPermissionChange(false);
-        } else if (ACTION_P2P_DISABLE.equals(intent.getAction())) {
-            mP2pPermissionManager.applyPermissionChange(true);
         }
         return START_NOT_STICKY;
     }

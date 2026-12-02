@@ -25,7 +25,6 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import com.android.bips.BuiltInPrintService;
-import com.android.bips.stats.StatsAsyncLogger;
 
 import java.net.Inet4Address;
 import java.util.ArrayList;
@@ -120,10 +119,6 @@ public class MdnsDiscovery extends Discovery {
         final DiscoveredPrinter discoveredPrinter = new DiscoveredPrinter(uuidUri,
                                                                           info.getServiceName(),
                                                                           path, location);
-        StatsAsyncLogger.INSTANCE
-                 .PrinterDiscovery(
-                          StatsAsyncLogger.DiscoverySchemePrinterDiscoveryEvent.MDNS,
-                          discoveredPrinter.isSecure());
         return discoveredPrinter;
     }
 

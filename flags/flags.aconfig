@@ -1,9 +1,0 @@
-package: "com.android.bips.flags"
-container: "system"
-
-flag {
-    name: "use_media_col_ready"
-    namespace: "printing"
-    description: "Use media-col-ready to select media for photo printing"
-    bug: "527623018"
-}

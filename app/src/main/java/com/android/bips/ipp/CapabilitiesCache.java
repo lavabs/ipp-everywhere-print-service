@@ -16,12 +16,7 @@
 
 package com.android.bips.ipp;
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.net.NetworkInfo;
 import android.net.Uri;
-import android.net.wifi.p2p.WifiP2pManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.LruCache;
@@ -29,8 +24,6 @@ import android.util.LruCache;
 import com.android.bips.BuiltInPrintService;
 import com.android.bips.discovery.DiscoveredPrinter;
 import com.android.bips.jni.LocalPrinterCapabilities;
-import com.android.bips.p2p.P2pUtils;
-import com.android.bips.util.BroadcastMonitor;
 import com.android.bips.util.WifiMonitor;
 
 import java.util.ArrayList;
@@ -69,11 +62,9 @@ public class CapabilitiesCache implements AutoCloseable {
     // Outstanding requests based on printer path
     private final Map<Uri, Request> mRequests = new HashMap<>();
     private final Set<Uri> mToEvict = new HashSet<>();
-    private final Set<Uri> mToEvictP2p = new HashSet<>();
     private final int mMaxConcurrent;
     private final Backend mBackend;
     private final WifiMonitor mWifiMonitor;
-    private final BroadcastMonitor mP2pMonitor;
     private final BuiltInPrintService mService;
     private boolean mIsStopped = false;
     private WifiMonitor.Listener mListener;
@@ -87,22 +78,6 @@ public class CapabilitiesCache implements AutoCloseable {
         mService = service;
         mBackend = backend;
         mMaxConcurrent = maxConcurrent;
-
-        mP2pMonitor = mService.receiveBroadcasts(new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                NetworkInfo info = intent.getParcelableExtra(
-                        WifiP2pManager.EXTRA_NETWORK_INFO, NetworkInfo.class);
-                if (!info.isConnected()) {
-                    // Evict specified device capabilities when P2P network is lost.
-                    if (DEBUG) Log.d(TAG, "Evicting P2P " + mToEvictP2p);
-                    for (Uri uri : mToEvictP2p) {
-                        mCache.remove(uri);
-                    }
-                    mToEvictP2p.clear();
-                }
-            }
-        }, WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION);
 
         mWifiMonitor = WifiMonitor.getInstance(service, mListener = connected -> {
             if (!connected) {
@@ -121,7 +96,6 @@ public class CapabilitiesCache implements AutoCloseable {
         if (DEBUG) Log.d(TAG, "stop()");
         mIsStopped = true;
         mWifiMonitor.close(mListener);
-        mP2pMonitor.close();
     }
 
     /** Callback for receiving capabilities */
@@ -149,13 +123,8 @@ public class CapabilitiesCache implements AutoCloseable {
             return;
         }
 
-        if (P2pUtils.isOnConnectedInterface(mService, printer)) {
-            if (DEBUG) Log.d(TAG, "Adding to P2P evict list: " + printer);
-            mToEvictP2p.add(printer.path);
-        } else {
-            if (DEBUG) Log.d(TAG, "Adding to WLAN evict list: " + printer);
-            mToEvict.add(printer.path);
-        }
+        if (DEBUG) Log.d(TAG, "Adding to WLAN evict list: " + printer);
+        mToEvict.add(printer.path);
 
         // Create a new request with timeout based on priority
         Request request = mRequests.computeIfAbsent(printer.path, uri ->
