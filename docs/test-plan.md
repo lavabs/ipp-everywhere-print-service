@@ -77,3 +77,43 @@ temporarily) because the app logs nothing.
 
 See `docs/background.md`. Those endpoints are for manual verification only. Anonymize
 everything that goes into the repository.
+
+## Results (2026-12-02)
+
+Nothing here used Adam's real servers. Names and addresses below are the throwaway test setup.
+
+| Test | Command / setup | Result |
+| --- | --- | --- |
+| Unit and Robolectric tests | `./gradlew :app:testDebugUnitTest` | 129 tests, 0 failures |
+| New gating and timeout tests fail on the old behaviour | restored the Wi-Fi-only rule and the 500 ms timeout temporarily | 6 targeted tests failed, as intended |
+| Host TLS tests, patched libcups | `native/tests/run-tests.sh` | 8/8 pass: callback runs with host and PEM chain, reject and "no validator" fail closed, TLS 1.0/1.1-only and plain-HTTP servers refused |
+| Same tests, stock unpatched CUPS 2.4.20 | swapped in the original `tls-openssl.c` | 5/8 fail: connects with the callback never called and ignores a rejecting validator |
+| Lint | `./gradlew :app:lintRelease` | no errors, no private/hidden API findings |
+| Release APK | `scripts/build-release.sh` | signed v3; arm64 `libwprint.so` has 0x4000 alignment; `zipalign -P 16` OK |
+
+### On-device (Pixel 10 Pro, GrapheneOS, Android 17, SDK 37)
+
+Setup: Wi-Fi **off**, cellular plus Tailscale on. A throwaway user-space `cupsd` on the workstation
+(tailnet address, port 6631, self-signed certificate, a generic PostScript queue "Test"). Signed
+release APK installed, service enabled, local-network and notification permissions granted with
+`pm grant` (see known issues).
+
+| Scenario | Observed |
+| --- | --- |
+| Add `ipp://<tailnet address>:6631/printers/Test` (cleartext to a remote-capable address) | refused in the dialog; the server log shows **no** request |
+| Add `ipps://<tailnet address>:6631/printers/Test` (self-signed) | trust prompt with host, subject, issuer, validity and SHA-256 fingerprint; the fingerprint matched `openssl x509 -fingerprint` on the server; nothing was trusted until I tapped "Trust this key" |
+| After trusting | printer added; server log shows one `Get-Printer-Attributes` over TLS |
+| **Wi-Fi off, cellular + Tailscale: print a PDF from the share sheet to the saved remote printer** | printer shown in the print dialog; `Print-Job` received, job completed; the stored job contains "IPP Everywhere test page" |
+| Replace the server's key, print again | **no job delivered**; a "security certificate changed, tap to review" notification was posted |
+
+Not run on the device: Wi-Fi on regression, mDNS discovery, RFC 1918 printer not probed off Wi-Fi
+(covered by unit tests only), Wi-Fi on/off while the dialog is open, revoking the Network permission,
+MTE crash checks, accepting the key change from the notification, CA-signed certificate.
+
+### Known issues found on the device
+
+- Opening the service while `ACCESS_LOCAL_NETWORK` is not granted makes Android 17 show its
+  "Choose a device to connect" picker, because mDNS discovery starts anyway. The app asks for the
+  permission only from its Add printer screen. Planned: do not start mDNS without the permission.
+- The Print entry in the share sheet and the service list both use the upstream label until the
+  rename; fixed here by renaming the app to "IPP Everywhere Print Service".

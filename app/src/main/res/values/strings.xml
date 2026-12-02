@@ -17,7 +17,7 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
-    <string name="app_name">Default Print Service</string>
+    <string name="app_name">IPP Everywhere Print Service</string>
 
     <!-- Job blocked status messages-->
     <string name="printer_busy">Busy</string>

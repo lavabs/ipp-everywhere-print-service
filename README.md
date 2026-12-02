@@ -4,9 +4,10 @@ An installable, open-source Android print service for IPP Everywhere / driverles
 servers, IPP-capable network printers), forked from AOSP's `BuiltInPrintService`
 (`com.android.bips`, "Default Print Service").
 
-**Status: pre-release.** The code builds, the unit and native TLS tests pass, but the on-device
-acceptance run ([`docs/test-plan.md`](docs/test-plan.md)) has not been recorded yet, so there is no
-release. See "Verification status" below for exactly what has and has not been run.
+**Status: pre-release.** The core scenario (Wi-Fi off, cellular + Tailscale, self-signed `ipps://`
+printer, trust prompt, print) was run on a Pixel 10 Pro with GrapheneOS; see
+[`docs/test-plan.md`](docs/test-plan.md) for what was and was not covered. No release has been
+tagged yet. See "Verification status" below for exactly what has and has not been run.
 
 ## Why this exists
 
@@ -78,7 +79,7 @@ added by address over the internet or a VPN work without the first.
 | Host TLS tests for the patched libcups (`native/tests/run-tests.sh`) | 8/8 pass |
 | Lint (`:app:lintRelease`) | no errors; no private/hidden API findings |
 | arm64 build, 16 KB page alignment, hardening flags | verified on the build output |
-| Install and print on a Pixel with GrapheneOS | **not yet run** |
+| Install on a Pixel 10 Pro (GrapheneOS), print over cellular + Tailscale, key-change refusal | pass; the rest of the on-device list is **not yet run** |
 
 ## Reporting problems
 
