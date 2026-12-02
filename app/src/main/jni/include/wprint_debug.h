@@ -21,50 +21,29 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <android/log.h>
-#include <cutils/properties.h>
 
 #define LEVEL_DEBUG     3
 #define LEVEL_INFO      4
 #define LEVEL_ERROR     6
 
 /*
- * Set LOG_LEVEL to the minimum level of logging required
+ * Modified for the IPP Everywhere Print Service: the upstream runtime system-property switch
+ * (debug.printing.logs.enabled) is gone. Debug and info logging exist only in builds that define
+ * WPRINT_DEBUG_LOGGING (debug builds); release builds compile them out so printer hostnames,
+ * URIs and IPP attributes are never written to logcat. Errors are always logged.
  */
-#ifndef LOG_LEVEL
-#define LOG_LEVEL       LEVEL_ERROR
-#endif // LOG_LEVEL
-
-#define DEBUG_SYSPROP_STR "debug.printing.logs.enabled"
 #define REDACT_DEBUG_LOGS true
 
-static inline int print_debug_enabled() {
-  return property_get_bool(DEBUG_SYSPROP_STR, 0);
-}
-
-#define _LOG_PRINT_IF_DEBUG_PROP_ENABLED(ANDROID_LOG_LEVEL, ...)              \
-  print_debug_enabled()                                                       \
-      ? __android_log_print(ANDROID_LOG_LEVEL, TAG, __VA_ARGS__)              \
-      : 0
-
-#if LOG_LEVEL > LEVEL_DEBUG
-#define LOGD(...) \
-  _LOG_PRINT_IF_DEBUG_PROP_ENABLED(ANDROID_LOG_DEBUG, __VA_ARGS__)
-#else
+#ifdef WPRINT_DEBUG_LOGGING
 #define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG, TAG, __VA_ARGS__)
-#endif
-
-#if LOG_LEVEL > LEVEL_INFO
-#define LOGI(...) \
-  _LOG_PRINT_IF_DEBUG_PROP_ENABLED(ANDROID_LOG_INFO, __VA_ARGS__)
-#else
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
+static inline int print_debug_enabled() { return 1; }
+#else
+#define LOGD(...) ((void)0)
+#define LOGI(...) ((void)0)
+static inline int print_debug_enabled() { return 0; }
 #endif
 
-#if LOG_LEVEL > LEVEL_ERROR
-#define LOGE(...) \
-  _LOG_PRINT_IF_DEBUG_PROP_ENABLED(ANDROID_LOG_ERROR, __VA_ARGS__)
-#else
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
-#endif
 
 #endif // __WPRINT_DEBUG_H__

@@ -24,7 +24,7 @@ public class BackendConstants {
     public static final String OK = "OK";
     public static final String ERROR = "ERROR";
     public static final String WPRINT_APPLICATION_ID = "Android";
-    public static final String WPRINT_LIBRARY_PREFIX = "wfds";
+    public static final String WPRINT_LIBRARY_PREFIX = "wprint";
 
     public static final int STATUS_OK = 0;
 
