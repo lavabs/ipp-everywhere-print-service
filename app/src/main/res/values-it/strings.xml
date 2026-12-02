@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"Aggiungi <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"Nessuna stampante trovata a questo indirizzo"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"Stampante non supportata"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"Wi-Fi Direct"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"Trova stampanti Wi-Fi Direct"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"Stampa Wi-Fi Direct"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"Stampanti Wi-Fi Direct"</string>
-    <string name="searching" msgid="2114018057619514587">"Ricerca in corso…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"Potresti dover approvare questa connessione dal pannello anteriore della stampante"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"Connessione a <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"Impossibile connettersi alla stampante"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"Impossibile connettersi a <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="saved_printers" msgid="4567534965213125526">"Stampanti salvate"</string>
     <string name="forget" msgid="892068061425802502">"Elimina"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"Si connette tramite Wi-Fi Direct"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"Si connette tramite la rete attuale all\'indirizzo <xliff:g id="IP_ADDRESS">%1$s</xliff:g>"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"Il servizio di stampa predefinito offre opzioni di base. Per le opzioni avanzate sono disponibili altri servizi di stampa."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"Servizi consigliati"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"Servizi di stampa aggiuntivi"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"Seleziona per installare"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"Seleziona per attivare"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"Gestisci servizi"</string>
     <string name="security" msgid="2279008326210305401">"Sicurezza"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"La stampante ha fornito un nuovo certificato di sicurezza oppure un altro dispositivo viene identificato come tale. Accettare il nuovo certificato?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"Questa stampante non accetta più processi criptati. Vuoi continuare a stampare?"</string>
-    <string name="accept" msgid="4426153292469698134">"Accetta"</string>
-    <string name="reject" msgid="24751635160440693">"Rifiuta"</string>
-    <string name="connections" msgid="8895413761760117180">"Connessioni"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"Il servizio di stampa predefinito non riesce a trovare stampanti Wi-Fi Direct"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Disatt. Wi-Fi Direct"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"Il servizio di stampa predefinito ha bisogno dell\'autorizzazione Dispositivi nelle vicinanze per trovare stampanti nelle vicinanze."</string>
-    <string name="fix" msgid="7784394272611365393">"Esamina autorizzaz."</string>
     <string name="print" msgid="7851318072404916362">"Stampa"</string>
-    <string name="yes" msgid="8146135396781327533">"Sì"</string>
     <string name="unknown" msgid="9141700614096334947">"Sconosciuto"</string>
     <string name="printer_name" msgid="518518465578369850">"Nome stampante"</string>
     <string name="status" msgid="7895525662471923742">"Stato"</string>

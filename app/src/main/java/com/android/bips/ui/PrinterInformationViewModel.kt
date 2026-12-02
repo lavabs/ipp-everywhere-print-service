@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2024 The Android Open Source Project
  * Copyright (C) 2024 Mopria Alliance, Inc.
+ * Modified 2026 by LavaBS for the IPP Everywhere Print Service; see the git history.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -99,6 +100,6 @@ class PrinterInformationViewModel : ViewModel() {
     }
 
     private fun onPrinterStatus(status: JobCallbackParams?) {
-        printerStatusLiveData.postValue(status)
+        status?.let { printerStatusLiveData.postValue(it) }
     }
 }

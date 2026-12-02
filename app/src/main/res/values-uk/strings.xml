@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"Додати принтер <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"За цією адресою не знайдено принтерів"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"Принтер не підтримується"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"Wi-Fi Direct"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"Знайти принтери Wi-Fi Direct"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"Друк через Wi-Fi Direct"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"Принтери Wi-Fi Direct"</string>
-    <string name="searching" msgid="2114018057619514587">"Пошук…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"Можливо, потрібно буде схвалити під’єднання на передній панелі принтера"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"Під’єднання до принтера <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"Не вдалося під’єднатися до принтера"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"Не вдалося під’єднатися до принтера <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="saved_printers" msgid="4567534965213125526">"Збережені принтери"</string>
     <string name="forget" msgid="892068061425802502">"Забути"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"Під’єднується через Wi-Fi Direct"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"Під’єднується через поточну мережу за IP-адресою <xliff:g id="IP_ADDRESS">%1$s</xliff:g>"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"Стандартний сервіс друку надає базові можливості. Для розширених можливостей доступні додаткові сервіси друку."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"Рекомендовані сервіси"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"Додаткові сервіси друку"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"Виберіть, щоб установити"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"Виберіть, щоб увімкнути"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"Керувати сервісами"</string>
     <string name="security" msgid="2279008326210305401">"Безпека"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"Цей принтер надав новий сертифікат безпеки або інший пристрій видає себе за нього. Прийняти новий сертифікат?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"Цей принтер більше не підтримує зашифровані завдання. Продовжити друк?"</string>
-    <string name="accept" msgid="4426153292469698134">"Прийняти"</string>
-    <string name="reject" msgid="24751635160440693">"Відхилити"</string>
-    <string name="connections" msgid="8895413761760117180">"З\'єднання"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"Стандартний сервіс друку не може знайти принтери Wi-Fi Direct"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Вимк. Wi-Fi Direct"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"Щоб шукати принтери поблизу, стандартному сервісу друку потрібен дозвіл \"Пристрої поблизу\"."</string>
-    <string name="fix" msgid="7784394272611365393">"Перевірити дозволи"</string>
     <string name="print" msgid="7851318072404916362">"Друк"</string>
-    <string name="yes" msgid="8146135396781327533">"Так"</string>
     <string name="unknown" msgid="9141700614096334947">"Невідомо"</string>
     <string name="printer_name" msgid="518518465578369850">"Назва принтера"</string>
     <string name="status" msgid="7895525662471923742">"Статус"</string>

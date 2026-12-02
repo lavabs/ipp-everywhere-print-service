@@ -21,8 +21,6 @@
     <dimen name="corner_radius">24dp</dimen>
     <dimen name="marker_item_height">20dp</dimen>
     <dimen name="mopria_margin_1dp">1dp</dimen>
-    <dimen name="mopria_padding_2dp">2dp</dimen>
-    <dimen name="mopria_padding_5dp">5dp</dimen>
     <dimen name="mopria_padding_10dp">10dp</dimen>
     <dimen name="mopria_padding_12dp">12dp</dimen>
     <dimen name="mopria_padding_18dp">18dp</dimen>

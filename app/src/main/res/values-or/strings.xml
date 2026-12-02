@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"<xliff:g id="PRINTER">%1$s</xliff:g>କୁ ଯୋଡ଼ନ୍ତୁ"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"ଏହି ଠିକଣାରେ କୌଣସି ପ୍ରିଣ୍ଟର ମିଳିଲା ନାହିଁ"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"ପ୍ରିଣ୍ଟର୍‍ ସପୋର୍ଟ କରୁନାହିଁ"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"ୱାଇ-ଫାଇ ଡାଇରେକ୍ଟ"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"ୱାଇ-ଫାଇ ଡାଇରେକ୍ଟ ପ୍ରିଣ୍ଟର୍‌ ଖୋଜନ୍ତୁ"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"ୱାଇ-ଫାଇ ଡାଇରେକ୍ଟ ପ୍ରିଣ୍ଟିଂ"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"ୱାଇ-ଫାଇ ଡାଇରେକ୍ଟ ପ୍ରିଣ୍ଟର"</string>
-    <string name="searching" msgid="2114018057619514587">"ଖୋଜୁଛି…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"ପ୍ରିଣ୍ଟର୍‌ର ସାମ୍ନା ପ୍ୟାନେଲ୍‌ରୁ ଆପଣ ଏହି କନେକ୍ସନ୍‌କୁ ଅନୁମୋଦନ କରିପାରିବେ"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"<xliff:g id="PRINTER">%1$s</xliff:g> ସହିତ କନେକ୍ଟ ହେଉଛି"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"ପ୍ରିଣ୍ଟର ସହିତ କନେକ୍ଟ ହେଲାନାହିଁ"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"<xliff:g id="PRINTER">%1$s</xliff:g> ସହିତ କନେକ୍ଟ ହେଲାନାହିଁ"</string>
     <string name="saved_printers" msgid="4567534965213125526">"ସେଭ୍ ହୋଇଥିବା ପ୍ରିଣ୍ଟର୍"</string>
     <string name="forget" msgid="892068061425802502">"ଭୁଲିଯାଆନ୍ତୁ"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"ୱାଇ-ଫାଇ ଡାଇରେକ୍ଟ ମାଧ୍ୟମରେ କନେକ୍ଟ ହେବ"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"<xliff:g id="IP_ADDRESS">%1$s</xliff:g>ରେ ବର୍ତ୍ତମାନର ନେଟ୍‌ୱର୍କ ମାଧ୍ୟମରେ କନେକ୍ଟ କରାଯାଇଥାଏ"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"ଡିଫଲ୍ଟ ପ୍ରିଣ୍ଟ ସର୍ଭିସ ବେସିକ ବିକଳ୍ପଗୁଡ଼ିକ ପ୍ରଦାନ କରେ। ଉନ୍ନତ ବିକଳ୍ପଗୁଡ଼ିକ ପାଇଁ ଅତିରିକ୍ତ ପ୍ରିଣ୍ଟ ସର୍ଭିସ ଉପଲବ୍ଧ।"</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"ସୁପାରିଶ କରାଯାଇଥିବା ସେବା"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"ଅତିରିକ୍ତ ପ୍ରିଣ୍ଟ ସେବା"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"ଇନ୍‌ଷ୍ଟଲ୍ କରିବା ପାଇଁ ଚୟନ କରନ୍ତୁ"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"ସକ୍ଷମ କରିବା ପାଇଁ ଚୟନ କରନ୍ତୁ"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"ସେବାଗୁଡ଼ିକୁ ପରିଚାଳନା କରନ୍ତୁ"</string>
     <string name="security" msgid="2279008326210305401">"ସୁରକ୍ଷା"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"ଏହି ପ୍ରିଣ୍ଟର୍ ଏକ ନୂଆ ସୁରକ୍ଷା ସାର୍ଟିଫିକେଟ୍ ପ୍ରଦାନ କରିଛି କିମ୍ବା ଅନ୍ୟ ଏକ ଡିଭାଇସ୍ ଏହାକୁ ପ୍ରତିରୂପଣ କରୁଛି। ନୂଆ ସାର୍ଟିଫିକେଟ୍ ସ୍ୱୀକାର କରିବେ?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"ଏହି ପ୍ରିଣ୍ଟର୍‌ ଏନ୍‌କ୍ରିପ୍ଟ ହୋ‍ଇଥିବା କାର୍ଯ୍ୟ ଆଉ ଗ୍ରହଣ କରୁନାହିଁ ପ୍ରିଣ୍ଟିଂ ଜାରି ରଖିବେ?"</string>
-    <string name="accept" msgid="4426153292469698134">"ଗ୍ରହଣ କରନ୍ତୁ"</string>
-    <string name="reject" msgid="24751635160440693">"ଅଗ୍ରାହ୍ୟ କରନ୍ତୁ"</string>
-    <string name="connections" msgid="8895413761760117180">"ସଂଯୋଗଗୁଡ଼ିକ"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"Wi-Fi Direct ପ୍ରିଣ୍ଟରଗୁଡ଼ିକୁ ଡିଫଲ୍ଟ ପ୍ରିଣ୍ଟ ସେବା ଖୋଜିପାରିବ ନାହିଁ"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Wi-Fi Direct ଅକ୍ଷମ"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"ନିକଟସ୍ଥ ପ୍ରିଣ୍ଟରଗୁଡ଼ିକୁ ଖୋଜିବା ପାଇଁ ଡିଫଲ୍ଟ ପ୍ରିଣ୍ଟ ସେବା ଆଖପାଖର ଡିଭାଇସଗୁଡ଼ିକର ଅନୁମତି ଆବଶ୍ୟକ କରେ।"</string>
-    <string name="fix" msgid="7784394272611365393">"ସମୀକ୍ଷା ଅନୁମତି"</string>
     <string name="print" msgid="7851318072404916362">"ପ୍ରିଣ୍ଟ କରନ୍ତୁ"</string>
-    <string name="yes" msgid="8146135396781327533">"ହଁ"</string>
     <string name="unknown" msgid="9141700614096334947">"ଅଜଣା"</string>
     <string name="printer_name" msgid="518518465578369850">"ପ୍ରିଣ୍ଟର ନାମ"</string>
     <string name="status" msgid="7895525662471923742">"ସ୍ଥିତି"</string>

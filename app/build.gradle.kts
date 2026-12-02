@@ -48,6 +48,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+        warningsAsErrors = false
+        // The imported upstream translations lag behind new strings; English is the fallback.
+        disable += "MissingTranslation"
+    }
+
     buildFeatures {
         aidl = true
         buildConfig = true

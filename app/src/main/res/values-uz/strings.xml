@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"<xliff:g id="PRINTER">%1$s</xliff:g> printerini qo‘shish"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"Bu manzilda printer yo‘q"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"Printer mos emas"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"Wi-Fi Direct"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"Wi-Fi Direct printerlarini topish"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"Wi-Fi Direct orqali chop etish"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"Wi-Fi Direct printerlari"</string>
-    <string name="searching" msgid="2114018057619514587">"Qidirilmoqda…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"Printerning old panelida bu ulanishni ma’qullashingiz kerak"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"Ulanmoqda: <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"Printerga ulanmadi"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"Ulanmadi: <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="saved_printers" msgid="4567534965213125526">"Saqlangan printerlar"</string>
     <string name="forget" msgid="892068061425802502">"Olib tashlash"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"Wi-Fi Direct orqali ulanadi"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"<xliff:g id="IP_ADDRESS">%1$s</xliff:g> manzilida joriy tarmoq orqali ulanadi"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"Standart chop etish xizmati taqdim qiladigan oddiy variantlar. Kengaytirilgan parametrlar uchun qoʻshimcha chop etish xizmatlari mavjud."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"Tavsiya etilgan xizmatlar"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"Qoʻshimcha chop etish xizmatlari"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"Oʻrnatish uchun tanlang"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"Yoqish uchun tanlang"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"Xizmatlarni boshqarish"</string>
     <string name="security" msgid="2279008326210305401">"Xavfsizlik"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"Bu printerga yangi xavfsizlik sertifikati berilgan. Bu printer nomi ostida boshqa printer ishlayotganga oʻxshaydi. Yangi sertifikatni qabul qilasizmi?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"Bu printer endi shifrlangan vazifalarni qabul qilmaydi. Bosmaga chiqarilsinmi?"</string>
-    <string name="accept" msgid="4426153292469698134">"Roziman"</string>
-    <string name="reject" msgid="24751635160440693">"Rad etaman"</string>
-    <string name="connections" msgid="8895413761760117180">"Ulanishlar"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"Asosiy chop etish xizmati Wi-Fi Direct printerlarini topa olmadi"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Wi-Fi Directni oʻchirish"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"Birlamchi chop etish xizmati atrofdagi printerlarni qidirishi uchun yaqin-atrofdagi qurilmalarga ruxsat olishi lozim."</string>
-    <string name="fix" msgid="7784394272611365393">"Ruxsatni tekshirish"</string>
     <string name="print" msgid="7851318072404916362">"Chop etish"</string>
-    <string name="yes" msgid="8146135396781327533">"Ha"</string>
     <string name="unknown" msgid="9141700614096334947">"Noaniq"</string>
     <string name="printer_name" msgid="518518465578369850">"Printer nomi"</string>
     <string name="status" msgid="7895525662471923742">"Holati"</string>

@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"Thêm <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"Không tìm thấy máy in nào tại địa chỉ này"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"Máy in không được hỗ trợ"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"Wi-Fi Direct"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"Tìm máy in hỗ trợ Wi-Fi Direct"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"In bằng Wi-Fi Direct"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"Máy in hỗ trợ Wi-Fi Direct"</string>
-    <string name="searching" msgid="2114018057619514587">"Đang tìm kiếm…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"Bạn có thể cần phải phê duyệt kết nối này trên bảng điều khiển phía trước của máy in"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"Đang kết nối với <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"Không thể kết nối với máy in"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"Không thể kết nối với <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="saved_printers" msgid="4567534965213125526">"Máy in đã lưu"</string>
     <string name="forget" msgid="892068061425802502">"Xóa"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"Kết nối qua Wi-Fi Direct"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"Kết nối qua mạng hiện tại tại <xliff:g id="IP_ADDRESS">%1$s</xliff:g>"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"Dịch vụ in mặc định cung cấp các lựa chọn cơ bản. Đối với những lựa chọn nâng cao, vui lòng sử dụng các dịch vụ in bổ sung."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"Dịch vụ được đề xuất"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"Dịch vụ in bổ sung"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"Chọn để cài đặt"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"Chọn để bật"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"Quản lý dịch vụ"</string>
     <string name="security" msgid="2279008326210305401">"Bảo mật"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"Máy in này đã cung cấp một chứng chỉ bảo mật mới hoặc một thiết bị khác đang mạo danh máy in này. Chấp nhận chứng chỉ mới?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"Máy in này không còn chấp nhận các lệnh in đã mã hóa. Bạn muốn tiếp tục in?"</string>
-    <string name="accept" msgid="4426153292469698134">"Chấp nhận"</string>
-    <string name="reject" msgid="24751635160440693">"Từ chối"</string>
-    <string name="connections" msgid="8895413761760117180">"Kết nối"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"Dịch vụ in mặc định không tìm thấy các máy in hỗ trợ Wi-Fi Direct"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Tắt Wi-Fi Direct"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"Dịch vụ In mặc định cần được cấp quyền sử dụng tính năng thiết bị ở gần để tìm máy in ở gần."</string>
-    <string name="fix" msgid="7784394272611365393">"Xem lại quyền"</string>
     <string name="print" msgid="7851318072404916362">"In"</string>
-    <string name="yes" msgid="8146135396781327533">"Có"</string>
     <string name="unknown" msgid="9141700614096334947">"Không xác định"</string>
     <string name="printer_name" msgid="518518465578369850">"Tên máy in"</string>
     <string name="status" msgid="7895525662471923742">"Trạng thái"</string>

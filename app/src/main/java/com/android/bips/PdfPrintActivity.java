@@ -148,10 +148,10 @@ public class PdfPrintActivity extends Activity {
                     mCallback.onWriteFinished(new PageRange[] { PageRange.ALL_PAGES });
                 }
             } catch (IOException e) {
-                Log.e(TAG, "Failed to deliver content", e);
+                Log.e(TAG, "Failed to deliver content: " + e.getClass().getSimpleName());
                 mCallback.onWriteFailed(e.getMessage());
             } catch (SecurityException e) {
-                Log.e(TAG, "Security exception while delivering content", e);
+                Log.e(TAG, "Security exception while delivering content");
                 mCallback.onWriteFailed(e.getMessage());
             }
             return null;

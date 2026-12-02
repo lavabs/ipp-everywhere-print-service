@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"افزودن <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"در این نشانی، چاپگری پیدا نشد"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"چاپگر پشتیبانی نمی‌شود"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"‏Wi-Fi بی‌واسطه"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"‏پیدا کردن چاپگرهای Wi-Fi بی‌واسطه"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"‏چاپ مستقیم ازطریق Wi-Fi"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"‏چاپگرهای Wi-Fi بی‌واسطه"</string>
-    <string name="searching" msgid="2114018057619514587">"درحال جستجو…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"ممکن است لازم باشد این اتصال را در پانل جلوی چاپگر تأیید کنید"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"درحال متصل شدن به <xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"به چاپگر متصل نشد"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"به <xliff:g id="PRINTER">%1$s</xliff:g> متصل نشد"</string>
     <string name="saved_printers" msgid="4567534965213125526">"چاپگرهای ذخیره‌شده"</string>
     <string name="forget" msgid="892068061425802502">"فراموش کردن"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"‏ازطریق Wi-Fi بی‌واسطه متصل می‌شود"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"ازطریق شبکه فعلی به نشانی <xliff:g id="IP_ADDRESS">%1$s</xliff:g> متصل می‌شود"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"سرویس چاپ پیش‌فرض گزینه‌های پایه را ارائه می‌دهد. برای گزینه‌های پیشرفته، سرویس‌های چاپ بیشتری دردسترس هستند."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"سرویس‌های توصیه‌شده"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"سرویس‌های چاپ بیشتر"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"برای نصب انتخاب کنید"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"برای فعال کردن، انتخاب کنید"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"مدیریت سرویس‌ها"</string>
     <string name="security" msgid="2279008326210305401">"امنیت"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"این چاپگر گواهینامه امنیتی جدیدی ارائه کرده است، یا دستگاه دیگری درحال جعل کردن هویت آن است. گواهینامه جدید پذیرفته شود؟"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"این چاپگر دیگر کارهای رمزگذاری‌شده را نمی‌پذیرد. به چاپ کردن ادامه می‌دهید؟"</string>
-    <string name="accept" msgid="4426153292469698134">"پذیرفتن"</string>
-    <string name="reject" msgid="24751635160440693">"رد کردن"</string>
-    <string name="connections" msgid="8895413761760117180">"اتصال‌ها"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"‏«سرویس چاپ پیش‌فرض» نمی‌تواند چاپگرهای Wi-Fi بی‌واسطه را پیدا کند"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"‏غیرفعال کردن Wi-Fi بی‌واسطه"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"«سرویس چاپ پیش‌فرض» برای پیدا کردن چاپگرهای اطراف به اجازه دستگاه‌های اطراف نیاز دارد."</string>
-    <string name="fix" msgid="7784394272611365393">"مرور مجوز"</string>
     <string name="print" msgid="7851318072404916362">"چاپ"</string>
-    <string name="yes" msgid="8146135396781327533">"بله"</string>
     <string name="unknown" msgid="9141700614096334947">"نامشخص"</string>
     <string name="printer_name" msgid="518518465578369850">"نام چاپگر"</string>
     <string name="status" msgid="7895525662471923742">"وضعیت"</string>

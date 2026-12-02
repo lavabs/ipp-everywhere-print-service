@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"<xliff:g id="PRINTER">%1$s</xliff:g>ను జోడించండి"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"ఈ అడ్రస్‌లో ఏ ప్రింటర్ కనుగొనబడలేదు"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"ప్రింటర్‌కి మద్దతు లేదు"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"Wi-Fi Direct"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"Wi-Fi Direct ప్రింటర్‌లను కనుగొనండి"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"Wi-Fi Direct ప్రింటింగ్"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"Wi-Fi Direct ప్రింటర్‌లు"</string>
-    <string name="searching" msgid="2114018057619514587">"వెతుకుతోంది…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"మీరు మీ ప్రింటర్ ముందు ప్యానెల్‌లో ఈ కనెక్షన్‌ని ఆమోదించవలసి రావచ్చు"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"<xliff:g id="PRINTER">%1$s</xliff:g>కి కనెక్ట్ చేస్తోంది"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"ప్రింటర్‌కి కనెక్ట్ చేయడం సాధ్యపడలేదు"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"<xliff:g id="PRINTER">%1$s</xliff:g>కి కనెక్ట్ చేయడం సాధ్యపడలేదు"</string>
     <string name="saved_printers" msgid="4567534965213125526">"సేవ్ చేయబడిన ప్రింటర్‌లు"</string>
     <string name="forget" msgid="892068061425802502">"విస్మరించండి"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"Wi-Fi Direct ద్వారా కనెక్ట్ చేస్తోంది"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"<xliff:g id="IP_ADDRESS">%1$s</xliff:g> వద్ద ప్రస్తుత నెట్‌వర్క్ ద్వారా కనెక్ట్ చేస్తోంది"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"ఆటోమేటిక్ (డిఫాల్ట్) ప్రింట్ సర్వీస్‌లో బేసిక్ ఆప్షన్‌లు ఉంటాయి. అడ్వాన్స్‌డ్ ఆప్షన్‌ల కోసం అదనపు ప్రింట్ సర్వీస్‌లు అందుబాటులో ఉన్నాయి."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"సిఫార్సు చేసిన సర్వీస్‌లు"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"అదనపు ప్రింట్ సర్వీస్‌లు"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"ఇన్‌స్టాల్ చేయడానికి ఎంచుకోండి"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"ప్రారంభించడానికి ఎంచుకోండి"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"సర్వీస్‌లను మేనేజ్ చేయండి"</string>
     <string name="security" msgid="2279008326210305401">"సెక్యూరిటీ"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"ఈ ప్రింటర్‌కు కొత్త సెక్యూరిటీ సర్టిఫికెట్‌ అందించి ఉండవచ్చు, లేదా వేరే డివైజ్ ఏదైనా దీన్ని అనుకరిస్తూ ఉండవచ్చు. కొత్త సర్టిఫికెట్‌ను ఆమోదిస్తారా?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"ఈ ప్రింటర్ ఇకపై ఎన్‌క్రిప్ట్ చేసిన ఫైళ్లను తీసుకోదు అయినా ప్రింట్ చేయడాన్ని కొనసాగిస్తారా?"</string>
-    <string name="accept" msgid="4426153292469698134">"ఆమోదించు"</string>
-    <string name="reject" msgid="24751635160440693">"తిరస్కరించండి"</string>
-    <string name="connections" msgid="8895413761760117180">"కనెక్షన్‌లు"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"ఆటోమేటిక్ ప్రింట్ సర్వీస్, Wi-Fi Direct ప్రింటర్‌లను కనుగొనలేకపోయింది"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Wi-Fi Directను డిజేబుల్ చేయి"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"సమీపంలోని ప్రింటర్‌లను కనుగొనడానికి ఆటోమేటిక్ ప్రింట్ సర్వీస్‌కు సమీపంలోని డివైజ్‌‌‌‌ల అనుమతి అవసరం."</string>
-    <string name="fix" msgid="7784394272611365393">"అనుమతిని రివ్యూ చేయండి"</string>
     <string name="print" msgid="7851318072404916362">"ప్రింట్ చేయండి"</string>
-    <string name="yes" msgid="8146135396781327533">"అవును"</string>
     <string name="unknown" msgid="9141700614096334947">"తెలియనిది"</string>
     <string name="printer_name" msgid="518518465578369850">"ప్రింటర్ పేరు"</string>
     <string name="status" msgid="7895525662471923742">"స్టేటస్"</string>

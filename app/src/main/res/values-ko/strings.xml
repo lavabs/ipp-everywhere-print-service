@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"<xliff:g id="PRINTER">%1$s</xliff:g> 추가"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"이 주소에서 프린터를 찾을 수 없습니다."</string>
     <string name="printer_not_supported" msgid="281955849350938408">"프린터가 지원되지 않습니다."</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"Wi-Fi Direct"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"Wi-Fi Direct 프린터 찾기"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"Wi-Fi Direct 인쇄"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"Wi-Fi Direct 프린터"</string>
-    <string name="searching" msgid="2114018057619514587">"검색 중…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"프린터의 전면 패널에서 이 연결을 승인해야 할 수 있습니다"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"<xliff:g id="PRINTER">%1$s</xliff:g>에 연결 중"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"프린터에 연결할 수 없습니다"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"<xliff:g id="PRINTER">%1$s</xliff:g>에 연결할 수 없습니다"</string>
     <string name="saved_printers" msgid="4567534965213125526">"저장된 프린터"</string>
     <string name="forget" msgid="892068061425802502">"삭제"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"Wi-Fi Direct를 통해 연결"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"<xliff:g id="IP_ADDRESS">%1$s</xliff:g>에서 현재 네트워크를 통해 연결"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"기본 인쇄 서비스는 기본적인 옵션만 제공합니다. 고급 옵션을 사용하려면 추가 인쇄 서비스를 이용하세요."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"권장 서비스"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"추가 인쇄 서비스"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"설치하려면 선택하세요."</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"사용 설정하려면 선택하세요."</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"서비스 관리"</string>
     <string name="security" msgid="2279008326210305401">"보안"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"이 프린터에서 새로운 보안 인증서를 제공했거나 다른 기기가 이 프린터로 위장하고 있습니다. 새 인증서를 수락할까요?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"프린터가 더 이상 암호화된 작업을 지원하지 않습니다. 인쇄를 계속하시겠습니까?"</string>
-    <string name="accept" msgid="4426153292469698134">"수락"</string>
-    <string name="reject" msgid="24751635160440693">"거부"</string>
-    <string name="connections" msgid="8895413761760117180">"연결"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"기본인쇄 서비스에서 Wi-Fi Direct 프린터를 찾을 수 없습니다."</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Wi-Fi Direct 사용 중지"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"기본 인쇄 서비스에서 근처의 프린터를 찾으려면 근처 기기 권한이 필요합니다."</string>
-    <string name="fix" msgid="7784394272611365393">"액세스 권한 검토"</string>
     <string name="print" msgid="7851318072404916362">"인쇄"</string>
-    <string name="yes" msgid="8146135396781327533">"예"</string>
     <string name="unknown" msgid="9141700614096334947">"알 수 없음"</string>
     <string name="printer_name" msgid="518518465578369850">"프린터 이름"</string>
     <string name="status" msgid="7895525662471923742">"상태"</string>

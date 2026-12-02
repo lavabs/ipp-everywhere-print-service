@@ -2,6 +2,7 @@
  * Copyright (C) 2016 The Android Open Source Project
  * Copyright (C) 2014-2106 Mopria Alliance, Inc.
  * Copyright (C) 2013 Hewlett-Packard Development Company, L.P.
+ * Modified 2026 by LavaBS for the IPP Everywhere Print Service; see the git history.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

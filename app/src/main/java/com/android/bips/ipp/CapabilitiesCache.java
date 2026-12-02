@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2016 The Android Open Source Project
+ * Modified 2026 by LavaBS for the IPP Everywhere Print Service; see the git history.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -283,7 +284,7 @@ public class CapabilitiesCache implements AutoCloseable {
                     capUuid = Uri.parse(capabilities.uuid);
                 }
                 if (printer.uuid != null && !printer.uuid.equals(capUuid)) {
-                    Log.w(TAG, "UUID mismatch for " + printer + "; rejecting capabilities");
+                    Log.w(TAG, "UUID mismatch; rejecting capabilities");
                     capabilities = null;
                 }
             }

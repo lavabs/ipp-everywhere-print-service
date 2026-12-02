@@ -47,37 +47,13 @@
     <string name="add_named" msgid="9074106244018070583">"Engeza i-<xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="no_printer_found" msgid="4777867380924351173">"Ayikho iphrinta etholakele kuleli kheli"</string>
     <string name="printer_not_supported" msgid="281955849350938408">"Iphrinta ayisekelwa"</string>
-    <string name="wifi_direct" msgid="4629404342852294985">"I-Wi-Fi Eqondile"</string>
-    <string name="find_wifi_direct" msgid="5270504288829123954">"Thola amaphrinta e-Wi-Fi eqondile"</string>
-    <string name="wifi_direct_printing" msgid="8423811041563144048">"Ukuphrinta kwe-Wi-Fi eqondile"</string>
-    <string name="wifi_direct_printers" msgid="541168032444693191">"Amaphrinta e-Wi-Fi eqondile"</string>
-    <string name="searching" msgid="2114018057619514587">"Iyasesha…"</string>
     <string name="connect_hint_text" msgid="587112503851044234">"Ungadinga ukuvuma lolu xhumo kuphaneli ephambili yephrinta yakho"</string>
-    <string name="connecting_to" msgid="2665161014972086194">"Alukho uxhumo ku-<xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="failed_printer_connection" msgid="4196305972749960362">"Ayikwazanga ukuxhuma kuphrinta"</string>
-    <string name="failed_connection" msgid="8068661997318286575">"Ayikwazanga ukuxhuma ku-<xliff:g id="PRINTER">%1$s</xliff:g>"</string>
     <string name="saved_printers" msgid="4567534965213125526">"Amaphrinta alondoloziwe"</string>
     <string name="forget" msgid="892068061425802502">"Khohlwa"</string>
-    <string name="connects_via_wifi_direct" msgid="652300632780158437">"Ixhuma nge-Wi-Fi eqondile"</string>
     <string name="connects_via_network" msgid="5990041581556733898">"Ixhuma ngenethiwekhi ku-<xliff:g id="IP_ADDRESS">%1$s</xliff:g>"</string>
-    <string name="recommendation_summary" msgid="6005124008945335822">"Isevisi yokuphrinta ngokuzenzakalelayo inikeza okungakhethwa kukho okuyisisekelo. Ngokungakhethwa kukho okuthuthukisiwe izinsiza zokuphrinta ezengeziwe ziyatholakala."</string>
-    <string name="recommendations_heading" msgid="5609754983795588470">"Amasevisi Anconyiwe"</string>
-    <string name="recommendation_link" msgid="8702939483024020023">"Amasevisi engeziwe wokuphrinta"</string>
-    <string name="recommendation_install_summary" msgid="374785283809791669">"Khetha ukuze ufake"</string>
-    <string name="recommendation_enable_summary" msgid="3500907868251326224">"Khetha ukuze unike amandla"</string>
-    <string name="recommendation_manage" msgid="6861960243377871340">"Lawula Amasevisi"</string>
     <string name="security" msgid="2279008326210305401">"Ezokuvikela"</string>
-    <string name="certificate_update_request" msgid="1314796413107139475">"Le phrinta inikeze isitifiketi esisha sokuvikela, noma enye idivayisi izenza yona. Yamukela isitifiketi esisha?"</string>
-    <string name="not_encrypted_request" msgid="4871472176807381642">"Le phrinta ayisamukeli imisebenzi ebetheliwe. Qhubeka uphrinte?"</string>
-    <string name="accept" msgid="4426153292469698134">"Yamukela"</string>
-    <string name="reject" msgid="24751635160440693">"Nqaba"</string>
-    <string name="connections" msgid="8895413761760117180">"Oxhumana nabo"</string>
-    <string name="wifi_direct_problem" msgid="8995174986718516990">"Isevisi yokuphrinta ezenzakalelayo ayikwazi ukuthola amaphrinta we-Wi-Fi"</string>
-    <string name="disable_wifi_direct" msgid="4824677957241687577">"Khubaza i-Wi-Fi Direct"</string>
-    <string name="wifi_direct_permission_rationale" msgid="4671416845852665202">"Isevisi yokuphrinta ezenzakalelayo idinga imvume yamadivayisi aseduze ukuze ithole amaphrinta aseduze."</string>
-    <string name="fix" msgid="7784394272611365393">"Buyekeza imvume"</string>
     <string name="print" msgid="7851318072404916362">"Phrinta"</string>
-    <string name="yes" msgid="8146135396781327533">"Yebo"</string>
     <string name="unknown" msgid="9141700614096334947">"Akwaziwa"</string>
     <string name="printer_name" msgid="518518465578369850">"Igama lephrinta"</string>
     <string name="status" msgid="7895525662471923742">"Isimo"</string>

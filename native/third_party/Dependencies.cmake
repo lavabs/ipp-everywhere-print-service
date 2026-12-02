@@ -1,8 +1,11 @@
 # Builds the native dependencies of libwprint from pinned, checksum-verified sources:
 #   - OpenSSL (static, TLS 1.2+ only)      -> targets OpenSSL::SSL / OpenSSL::Crypto
 #   - libcups (IPP/HTTP client core only)  -> target cups
-#   - libjpeg-turbo (static)               -> target jpeg
+#   - libjpeg-turbo (static)               -> target jpeg_static
 # zlib comes from the NDK sysroot.
+#
+# Also usable for a Linux host build (no ANDROID_ABI) by native/tests, which skips libjpeg-turbo
+# (WPRINT_HOST_BUILD) and uses the system zlib.
 
 include(ExternalProject)
 include(FetchContent)
@@ -26,16 +29,25 @@ if(WPRINT_JOBS EQUAL 0)
 endif()
 
 # ---------------------------------------------------------------- OpenSSL
-if(ANDROID_ABI STREQUAL "arm64-v8a")
+if(WPRINT_HOST_BUILD)
+  set(OPENSSL_TARGET linux-x86_64)
+  set(OPENSSL_ANDROID_ARGS "")
+  set(OPENSSL_ENV "")
+elseif(ANDROID_ABI STREQUAL "arm64-v8a")
   set(OPENSSL_TARGET android-arm64)
 elseif(ANDROID_ABI STREQUAL "x86_64")
   set(OPENSSL_TARGET android-x86_64)
 else()
   message(FATAL_ERROR "Unsupported ABI ${ANDROID_ABI}")
 endif()
+if(NOT WPRINT_HOST_BUILD)
+  set(OPENSSL_ANDROID_ARGS -D__ANDROID_API__=${ANDROID_PLATFORM_LEVEL})
+  set(OPENSSL_ENV ${CMAKE_COMMAND} -E env
+      "ANDROID_NDK_ROOT=${CMAKE_ANDROID_NDK}"
+      "PATH=${ANDROID_TOOLCHAIN_ROOT}/bin:$ENV{PATH}")
+endif()
 
 set(OPENSSL_PREFIX "${CMAKE_BINARY_DIR}/openssl-install")
-set(OPENSSL_TOOLCHAIN_BIN "${ANDROID_TOOLCHAIN_ROOT}/bin")
 file(MAKE_DIRECTORY "${OPENSSL_PREFIX}/include")
 
 ExternalProject_Add(openssl_ext
@@ -46,25 +58,19 @@ ExternalProject_Add(openssl_ext
   SOURCE_DIR "${CMAKE_BINARY_DIR}/openssl-src"
   BINARY_DIR "${CMAKE_BINARY_DIR}/openssl-build"
   CONFIGURE_COMMAND
-    ${CMAKE_COMMAND} -E env
-      "ANDROID_NDK_ROOT=${CMAKE_ANDROID_NDK}"
-      "PATH=${OPENSSL_TOOLCHAIN_BIN}:$ENV{PATH}"
+    ${OPENSSL_ENV}
     perl "${CMAKE_BINARY_DIR}/openssl-src/Configure" ${OPENSSL_TARGET}
-      -D__ANDROID_API__=${ANDROID_PLATFORM_LEVEL}
+      ${OPENSSL_ANDROID_ARGS}
       --prefix=${OPENSSL_PREFIX} --openssldir=/nonexistent --libdir=lib
       no-shared no-tests no-apps no-docs no-ui-console no-engine no-dso no-legacy
       no-comp no-ssl3 no-tls1 no-tls1_1 no-dtls no-quic no-srp no-psk no-sctp
       no-cms no-ts no-ct no-afalgeng no-weak-ssl-ciphers
-      -fPIC -fstack-protector-strong -fvisibility=hidden
+      -fPIC -fstack-protector-strong -fvisibility=hidden -Wno-macro-redefined
   BUILD_COMMAND
-    ${CMAKE_COMMAND} -E env
-      "ANDROID_NDK_ROOT=${CMAKE_ANDROID_NDK}"
-      "PATH=${OPENSSL_TOOLCHAIN_BIN}:$ENV{PATH}"
+    ${OPENSSL_ENV}
     make -j${WPRINT_JOBS} build_libs
   INSTALL_COMMAND
-    ${CMAKE_COMMAND} -E env
-      "ANDROID_NDK_ROOT=${CMAKE_ANDROID_NDK}"
-      "PATH=${OPENSSL_TOOLCHAIN_BIN}:$ENV{PATH}"
+    ${OPENSSL_ENV}
     make install_dev
   BUILD_BYPRODUCTS
     "${OPENSSL_PREFIX}/lib/libssl.a"
@@ -112,11 +118,18 @@ add_library(cups STATIC ${CUPS_CORE_SOURCES})
 target_include_directories(cups PUBLIC
   "${CMAKE_CURRENT_LIST_DIR}/cups-config" "${cups_src_SOURCE_DIR}/cups" "${cups_src_SOURCE_DIR}")
 target_compile_definitions(cups PRIVATE _GNU_SOURCE _CUPS_SOURCE)
-target_compile_options(cups PRIVATE -include "${CMAKE_CURRENT_LIST_DIR}/cups-config/android-compat.h")
+if(NOT WPRINT_HOST_BUILD)
+  target_compile_options(cups PRIVATE -include "${CMAKE_CURRENT_LIST_DIR}/cups-config/android-compat.h")
+endif()
 target_compile_options(cups PRIVATE -w -fvisibility=hidden)
-target_link_libraries(cups PUBLIC OpenSSL::SSL OpenSSL::Crypto z log)
+if(WPRINT_HOST_BUILD)
+  target_link_libraries(cups PUBLIC OpenSSL::SSL OpenSSL::Crypto z pthread dl m)
+else()
+  target_link_libraries(cups PUBLIC OpenSSL::SSL OpenSSL::Crypto z log)
+endif()
 set_target_properties(cups PROPERTIES POSITION_INDEPENDENT_CODE ON C_STANDARD 11)
 
+if(NOT WPRINT_HOST_BUILD)
 # ----------------------------------------------------------- libjpeg-turbo
 set(JPEG_PREFIX "${CMAKE_BINARY_DIR}/jpeg-install")
 file(MAKE_DIRECTORY "${JPEG_PREFIX}/include")
@@ -151,3 +164,4 @@ set_target_properties(jpeg_static PROPERTIES
   IMPORTED_LOCATION "${JPEG_PREFIX}/lib/libjpeg.a"
   INTERFACE_INCLUDE_DIRECTORIES "${JPEG_PREFIX}/include")
 add_dependencies(jpeg_static jpeg_ext)
+endif()

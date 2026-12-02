@@ -16,6 +16,7 @@
 
 package com.android.bips.ui
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -127,7 +128,12 @@ object PrinterIconLoader {
         return BitmapFactory.decodeByteArray(data, 0, data.size)
     }
 
-    /** Sends the chain to [CertificateValidator], using the host and port of the connection. */
+    /**
+     * Sends the chain to [CertificateValidator], using the host and port of the connection. This
+     * is a custom trust manager on purpose: it is the same decision as for printing (pins, then
+     * the system store, strict names), and every other path throws.
+     */
+    @SuppressLint("CustomX509TrustManager")
     private class ValidatorTrustManager(private val validator: CertificateValidator) :
         X509ExtendedTrustManager() {
         override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket?) {
