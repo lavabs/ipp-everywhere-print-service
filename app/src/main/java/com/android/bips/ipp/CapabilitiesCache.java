@@ -24,7 +24,9 @@ import android.util.LruCache;
 import com.android.bips.BuiltInPrintService;
 import com.android.bips.discovery.DiscoveredPrinter;
 import com.android.bips.jni.LocalPrinterCapabilities;
-import com.android.bips.util.WifiMonitor;
+import com.android.bips.util.NetworkMonitor;
+import com.android.bips.util.PrinterAddress;
+import com.android.bips.util.TransportPolicy;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,52 +52,74 @@ public class CapabilitiesCache implements AutoCloseable {
     // Maximum number of printers expected on a single network
     private static final int CACHE_SIZE = 100;
 
-    // Maximum time per retry before giving up on first pass
-    private static final int FIRST_PASS_TIMEOUT = 500;
+    // Maximum time per retry before giving up on first pass (printers on the local link)
+    static final int FIRST_PASS_TIMEOUT = 500;
 
-    // Maximum time per retry before giving up on second pass. Must differ from FIRST_PASS_TIMEOUT.
-    private static final int SECOND_PASS_TIMEOUT = 8000;
+    // First pass for remote-capable printers: 500 ms is too tight for cellular plus a VPN.
+    static final int REMOTE_FIRST_PASS_TIMEOUT = 3000;
+
+    // Maximum time per retry before giving up on second pass.
+    static final int SECOND_PASS_TIMEOUT = 8000;
 
     // Underlying cache
     private final LruCache<Uri, LocalPrinterCapabilities> mCache = new LruCache<>(CACHE_SIZE);
 
     // Outstanding requests based on printer path
     private final Map<Uri, Request> mRequests = new HashMap<>();
-    private final Set<Uri> mToEvict = new HashSet<>();
+    private final Set<Uri> mToEvictLocal = new HashSet<>();
+    private final Set<Uri> mToEvictRemote = new HashSet<>();
     private final int mMaxConcurrent;
-    private final Backend mBackend;
-    private final WifiMonitor mWifiMonitor;
+    private final CapabilitiesBackend mBackend;
+    private final NetworkMonitor mNetworkMonitor;
     private final BuiltInPrintService mService;
     private boolean mIsStopped = false;
-    private WifiMonitor.Listener mListener;
+    private final NetworkMonitor.Listener mListener;
 
     /**
      * @param maxConcurrent Maximum number of capabilities requests to make at any one time
      */
-    public CapabilitiesCache(BuiltInPrintService service, Backend backend, int maxConcurrent) {
+    public CapabilitiesCache(BuiltInPrintService service, CapabilitiesBackend backend,
+            int maxConcurrent) {
         if (DEBUG) Log.d(TAG, "CapabilitiesCache()");
 
         mService = service;
         mBackend = backend;
         mMaxConcurrent = maxConcurrent;
 
-        mWifiMonitor = WifiMonitor.getInstance(service, mListener = connected -> {
-            if (!connected) {
-                // Evict specified device capabilities when network is lost.
-                if (DEBUG) Log.d(TAG, "Evicting Wi-Fi " + mToEvict);
-                for (Uri uri : mToEvict) {
-                    mCache.remove(uri);
-                }
-                mToEvict.clear();
+        mNetworkMonitor = service.getNetworkMonitor();
+        mListener = state -> {
+            // Capabilities of local-link printers go stale when the local network goes away.
+            // Remote-capable printers stay valid as long as any network remains.
+            if (!state.localConnected) {
+                evict(mToEvictLocal);
             }
-        });
+            if (!state.anyConnected()) {
+                evict(mToEvictRemote);
+            }
+        };
+        mNetworkMonitor.addListener(mListener);
+    }
+
+    private void evict(Set<Uri> uris) {
+        if (DEBUG) Log.d(TAG, "Evicting " + uris);
+        for (Uri uri : uris) {
+            mCache.remove(uri);
+        }
+        uris.clear();
+    }
+
+    /** First-pass timeout for a printer, based on how far it is expected to reach. */
+    static int firstPassTimeout(DiscoveredPrinter printer) {
+        return TransportPolicy.reachOf(printer.path.getHost(), printer.isManual)
+                == PrinterAddress.Reach.REMOTE_CAPABLE
+                ? REMOTE_FIRST_PASS_TIMEOUT : FIRST_PASS_TIMEOUT;
     }
 
     @Override
     public void close() {
         if (DEBUG) Log.d(TAG, "stop()");
         mIsStopped = true;
-        mWifiMonitor.close(mListener);
+        mNetworkMonitor.removeListener(mListener);
     }
 
     /** Callback for receiving capabilities */
@@ -123,12 +147,24 @@ public class CapabilitiesCache implements AutoCloseable {
             return;
         }
 
-        if (DEBUG) Log.d(TAG, "Adding to WLAN evict list: " + printer);
-        mToEvict.add(printer.path);
+        if (!TransportPolicy.isAllowed(printer.path, printer.isManual,
+                mService.getSettings().isAllowRemoteCleartext())) {
+            if (DEBUG) Log.d(TAG, "Transport policy refuses " + printer);
+            onLocalPrinterCapabilities.onCapabilities(null);
+            return;
+        }
+
+        if (TransportPolicy.reachOf(printer.path.getHost(), printer.isManual)
+                == PrinterAddress.Reach.REMOTE_CAPABLE) {
+            mToEvictRemote.add(printer.path);
+        } else {
+            mToEvictLocal.add(printer.path);
+        }
 
         // Create a new request with timeout based on priority
         Request request = mRequests.computeIfAbsent(printer.path, uri ->
-                new Request(printer, highPriority ? SECOND_PASS_TIMEOUT : FIRST_PASS_TIMEOUT));
+                new Request(printer, highPriority ? SECOND_PASS_TIMEOUT
+                        : firstPassTimeout(printer)));
 
         if (highPriority) {
             request.mHighPriority = true;
@@ -216,10 +252,12 @@ public class CapabilitiesCache implements AutoCloseable {
         GetCapabilitiesTask mQuery;
         boolean mHighPriority = false;
         long mTimeout;
+        boolean mFirstPass;
 
         Request(DiscoveredPrinter printer, long timeout) {
             mPrinter = printer;
             mTimeout = timeout;
+            mFirstPass = timeout != SECOND_PASS_TIMEOUT;
         }
 
         private void start() {
@@ -256,8 +294,9 @@ public class CapabilitiesCache implements AutoCloseable {
             }
 
             if (capabilities == null) {
-                if (mTimeout == FIRST_PASS_TIMEOUT) {
+                if (mFirstPass) {
                     // Printer did not respond quickly, try again in the slow lane
+                    mFirstPass = false;
                     mTimeout = SECOND_PASS_TIMEOUT;
                     mQuery = null;
                     mRequests.put(printer.path, this);

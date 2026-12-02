@@ -27,6 +27,7 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Icon;
+import android.net.ConnectivityManager;
 import android.net.nsd.NsdManager;
 import android.net.wifi.WifiManager;
 import android.os.Handler;
@@ -48,6 +49,8 @@ import com.android.bips.ipp.Backend;
 import com.android.bips.ipp.CapabilitiesCache;
 import com.android.bips.ipp.CertificateStore;
 import com.android.bips.util.BroadcastMonitor;
+import com.android.bips.util.NetworkMonitor;
+import com.android.bips.util.PrintServiceSettings;
 
 import java.lang.ref.WeakReference;
 
@@ -80,6 +83,8 @@ public class BuiltInPrintService extends PrintService {
     private Backend mBackend;
     private WifiManager.WifiLock mWifiLock;
     private NsdResolveQueue mNsdResolveQueue;
+    private NetworkMonitor mNetworkMonitor;
+    private PrintServiceSettings mSettings;
 
     /**
      * Return the current print service instance, if running
@@ -102,6 +107,8 @@ public class BuiltInPrintService extends PrintService {
         createNotificationChannel();
 
         sInstance = new WeakReference<>(this);
+        mNetworkMonitor = new NetworkMonitor(getSystemService(ConnectivityManager.class));
+        mSettings = new PrintServiceSettings(this);
         mBackend = new Backend(this);
         mCertificateStore = new CertificateStore(this);
         mCapabilitiesCache = new CapabilitiesCache(this, mBackend,
@@ -177,6 +184,20 @@ public class BuiltInPrintService extends PrintService {
      */
     public ManualDiscovery getManualDiscovery() {
         return mManualDiscovery;
+    }
+
+    /**
+     * Return the monitor of local-link and internet connectivity
+     */
+    public NetworkMonitor getNetworkMonitor() {
+        return mNetworkMonitor;
+    }
+
+    /**
+     * Return the user settings
+     */
+    public PrintServiceSettings getSettings() {
+        return mSettings;
     }
 
     /**

@@ -26,6 +26,7 @@ import android.os.IBinder;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceFragment;
+import android.preference.SwitchPreference;
 import android.util.Log;
 
 import com.android.bips.BuiltInPrintService;
@@ -41,11 +42,13 @@ public class AddPrintersFragment extends PreferenceFragment implements ServiceCo
 
     private static final String KEY_ADD_BY_IP = "add_by_ip";
     private static final String KEY_SAVED_PRINTERS = "saved_printers";
+    private static final String KEY_ALLOW_REMOTE_CLEARTEXT = "allow_remote_cleartext";
 
     private static final int ORDER_SAVED = 2;
 
     private PreferenceCategory mSavedPrintersCategory;
     private Preference mAddPrinterByIpPreference;
+    private SwitchPreference mAllowCleartextPreference;
     private BuiltInPrintService mPrintService;
 
     @Override
@@ -55,6 +58,8 @@ public class AddPrintersFragment extends PreferenceFragment implements ServiceCo
         addPreferencesFromResource(R.xml.add_printers_prefs);
         mAddPrinterByIpPreference = getPreferenceScreen().findPreference(KEY_ADD_BY_IP);
 
+        mAllowCleartextPreference = (SwitchPreference) getPreferenceScreen()
+                .findPreference(KEY_ALLOW_REMOTE_CLEARTEXT);
         mSavedPrintersCategory = (PreferenceCategory) getPreferenceScreen()
                 .findPreference(KEY_SAVED_PRINTERS);
     }
@@ -88,6 +93,23 @@ public class AddPrintersFragment extends PreferenceFragment implements ServiceCo
                     mPrintService.getManualDiscovery());
             dialog.setOnDismissListener(d -> updateSavedPrinters());
             dialog.show();
+            return true;
+        });
+
+        mAllowCleartextPreference.setChecked(mPrintService.getSettings().isAllowRemoteCleartext());
+        mAllowCleartextPreference.setOnPreferenceChangeListener((preference, newValue) -> {
+            if (Boolean.TRUE.equals(newValue)) {
+                new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.allow_remote_cleartext_warning_title)
+                        .setMessage(R.string.allow_remote_cleartext_warning)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.allow_anyway, (dialog, which) -> {
+                            mPrintService.getSettings().setAllowRemoteCleartext(true);
+                            mAllowCleartextPreference.setChecked(true);
+                        }).show();
+                return false;
+            }
+            mPrintService.getSettings().setAllowRemoteCleartext(false);
             return true;
         });
 

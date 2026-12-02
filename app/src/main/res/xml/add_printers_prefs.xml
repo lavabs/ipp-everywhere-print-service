@@ -25,10 +25,18 @@
         android:persistent="false"
         android:order="1" />
 
+    <SwitchPreference
+        android:key="allow_remote_cleartext"
+        android:title="@string/allow_remote_cleartext"
+        android:summary="@string/allow_remote_cleartext_summary"
+        android:iconSpaceReserved="true"
+        android:persistent="false"
+        android:order="3" />
+
     <PreferenceCategory
         android:key="saved_printers"
         android:title="@string/saved_printers"
         android:persistent="false"
-        android:order="2" />
+        android:order="4" />
 
 </PreferenceScreen>

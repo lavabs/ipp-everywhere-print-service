@@ -43,7 +43,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class Backend implements JobCallback {
+public class Backend implements CapabilitiesBackend, JobCallback {
     private static final String TAG = Backend.class.getSimpleName();
     private static final boolean DEBUG = false;
 
@@ -92,6 +92,7 @@ public class Backend implements JobCallback {
     }
 
     /** Asynchronously get printer capabilities, returning results or null to a callback */
+    @Override
     public GetCapabilitiesTask getCapabilities(Uri uri, long timeout, boolean highPriority,
             final Consumer<LocalPrinterCapabilities> capabilitiesConsumer) {
         if (DEBUG) Log.d(TAG, "getCapabilities()");

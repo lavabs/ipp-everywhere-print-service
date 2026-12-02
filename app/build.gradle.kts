@@ -55,6 +55,10 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Robolectric's native graphics runtime is order-sensitive across test classes
+        // (MarkerAdapterTest's PathInterpolator inflation fails after some other classes ran in the
+        // same JVM), so each class gets a fresh JVM.
+        unitTests.all { it.setForkEvery(1) }
     }
 }
 

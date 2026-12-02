@@ -39,6 +39,7 @@ import android.widget.TextView;
 import com.android.bips.R;
 import com.android.bips.discovery.DiscoveredPrinter;
 import com.android.bips.discovery.ManualDiscovery;
+import com.android.bips.util.TransportPolicy;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -159,6 +160,12 @@ class AddManualPrinterDialog extends AlertDialog implements TextWatcher,
     @Override
     public void onNotFound() {
         error(getContext().getString(R.string.no_printer_found));
+    }
+
+    @Override
+    public void onRefused(TransportPolicy.Refusal reason) {
+        error(getContext().getString(reason == TransportPolicy.Refusal.UNSUPPORTED_SCHEME
+                ? R.string.unsupported_scheme : R.string.cleartext_remote_refused));
     }
 
     /** Inform user of error and allow them to correct it */

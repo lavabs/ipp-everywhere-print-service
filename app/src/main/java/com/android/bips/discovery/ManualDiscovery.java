@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2016 The Android Open Source Project
+ * Modified 2026 by LavaBS: network-aware gating of remote printers, encrypted-first manual add
  * Copyright (C) 2016 Mopria Alliance, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,32 +25,29 @@ import android.util.Log;
 import com.android.bips.BuiltInPrintService;
 import com.android.bips.ipp.CapabilitiesCache;
 import com.android.bips.jni.LocalPrinterCapabilities;
-import com.android.bips.util.WifiMonitor;
+import com.android.bips.util.NetworkMonitor;
+import com.android.bips.util.PrinterAddress;
+import com.android.bips.util.TransportPolicy;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Manage a list of printers manually added by the user.
+ *
+ * <p>Saved printers are published only while they can be reached: a printer on the local link
+ * needs Wi-Fi or Ethernet, while a printer with a remote-capable address (public name or address,
+ * Tailscale/CGNAT) only needs some validated network, such as cellular or a VPN.
  */
 public class ManualDiscovery extends SavedDiscovery {
     private static final String TAG = ManualDiscovery.class.getSimpleName();
     private static final boolean DEBUG = false;
 
-    // Likely paths at which a print service may be found
-    private static final Uri[] IPP_URIS = {Uri.parse("ipp://host:631/ipp/print"),
-            Uri.parse("ipp://host:80/ipp/print"), Uri.parse("ipp://host:631/ipp/printer"),
-            Uri.parse("ipp://host:631/ipp"), Uri.parse("ipp://host:631/"),
-            Uri.parse("ipps://host:631/ipp/print"), Uri.parse("ipps://host:443/ipp/print"),
-            Uri.parse("ipps://host:10443/ipp/print")};
-
-    private WifiMonitor mWifiMonitor;
+    private NetworkMonitor mNetworkMonitor;
     private CapabilitiesCache mCapabilitiesCache;
     private List<CapabilitiesFinder> mAddRequests = new ArrayList<>();
-    private WifiMonitor.Listener mListener;
+    private NetworkMonitor.Listener mListener;
+    private NetworkMonitor.State mState = NetworkMonitor.State.NONE;
 
     public ManualDiscovery(BuiltInPrintService printService) {
         super(printService);
@@ -60,27 +58,53 @@ public class ManualDiscovery extends SavedDiscovery {
     void onStart() {
         if (DEBUG) Log.d(TAG, "onStart");
 
-        // Upon any network change scan for all manually added printers
-        mWifiMonitor = WifiMonitor.getInstance(getPrintService(), mListener = isConnected -> {
-            if (isConnected) {
-                for (DiscoveredPrinter printer : getSavedPrinters()) {
-                    mCapabilitiesCache.request(printer, false, capabilities -> {
-                        if (capabilities != null) {
-                            printerFound(printer);
-                        }
-                    });
-                }
-            } else {
-                allPrintersLost();
-            }
-        });
+        // Probing happens only here: while a discovery session is active and the network state
+        // changes. There is no background timer.
+        mNetworkMonitor = getPrintService().getNetworkMonitor();
+        mNetworkMonitor.addListener(mListener = this::onNetworkStateChanged);
     }
 
     @Override
     void onStop() {
         if (DEBUG) Log.d(TAG, "onStop");
-        mWifiMonitor.close(mListener);
+        mNetworkMonitor.removeListener(mListener);
+        mState = NetworkMonitor.State.NONE;
         allPrintersLost();
+    }
+
+    private void onNetworkStateChanged(NetworkMonitor.State state) {
+        mState = state;
+        if (!state.anyConnected()) {
+            allPrintersLost();
+            return;
+        }
+
+        boolean allowCleartext = getPrintService().getSettings().isAllowRemoteCleartext();
+        for (DiscoveredPrinter printer : getSavedPrinters()) {
+            if (!isReachable(printer, state, allowCleartext)) {
+                printerLost(printer.getUri());
+            } else if (getPrinter(printer.getUri()) == null) {
+                mCapabilitiesCache.request(printer, false, capabilities -> {
+                    // Network state may have changed while the probe was running
+                    if (capabilities != null
+                            && isReachable(printer, mState,
+                            getPrintService().getSettings().isAllowRemoteCleartext())) {
+                        printerFound(printer);
+                    }
+                });
+            }
+        }
+    }
+
+    /** Whether a saved printer may be probed and offered under the given network state. */
+    static boolean isReachable(DiscoveredPrinter printer, NetworkMonitor.State state,
+            boolean allowRemoteCleartext) {
+        PrinterAddress.Reach reach = TransportPolicy.reachOf(printer.path.getHost(), true);
+        if (!TransportPolicy.isAllowed(reach, printer.path.getScheme(), allowRemoteCleartext)) {
+            return false;
+        }
+        return reach == PrinterAddress.Reach.REMOTE_CAPABLE
+                ? state.anyConnected() : state.localConnected;
     }
 
     /**
@@ -90,34 +114,22 @@ public class ManualDiscovery extends SavedDiscovery {
      * The supplied URI must include a hostname and may also include a scheme (either ipp:// or
      * ipps://), a port (such as :443), and/or a path (like /ipp/print). If any parts are missing,
      * typical known values are substituted and searched until success is found, or all are
-     * tried unsuccessfully.
+     * tried unsuccessfully. Encrypted (ipps) candidates are always tried first; unencrypted
+     * ones are tried only if they are permitted and every encrypted attempt failed.
      *
      * @param printerUri URI to search
      */
     public void addManualPrinter(Uri printerUri, PrinterAddCallback callback) {
         if (DEBUG) Log.d(TAG, "addManualPrinter " + printerUri);
 
-        int givenPort = printerUri.getPort();
-        String givenPath = printerUri.getPath();
-        String hostname = printerUri.getHost();
-        String givenScheme = printerUri.getScheme();
-
-        // Use LinkedHashSet to eliminate duplicates but maintain order
-        Set<Uri> uris = new LinkedHashSet<>();
-        for (Uri uri : IPP_URIS) {
-            String scheme = uri.getScheme();
-            if (!TextUtils.isEmpty(givenScheme) && !scheme.equals(givenScheme)) {
-                // If scheme was supplied and doesn't match this uri template, skip
-                continue;
-            }
-            String authority = hostname + ":" + (givenPort == -1 ? uri.getPort() : givenPort);
-            String path = TextUtils.isEmpty(givenPath) ? uri.getPath() : givenPath;
-            Uri targetUri = uri.buildUpon().scheme(scheme).encodedAuthority(authority).path(path)
-                    .build();
-            uris.add(targetUri);
+        TransportPolicy.Candidates candidates = TransportPolicy.candidates(
+                printerUri.getHost(), printerUri.getScheme(), printerUri.getPort(),
+                printerUri.getPath(), getPrintService().getSettings().isAllowRemoteCleartext());
+        if (candidates.encrypted.isEmpty() && candidates.cleartext.isEmpty()) {
+            callback.onRefused(candidates.refusal);
+            return;
         }
-
-        mAddRequests.add(new CapabilitiesFinder(uris, callback));
+        mAddRequests.add(new CapabilitiesFinder(candidates, callback));
     }
 
     /**
@@ -150,25 +162,39 @@ public class ManualDiscovery extends SavedDiscovery {
          * The requested manual printer was not found.
          */
         void onNotFound();
+
+        /**
+         * The address was refused by the transport policy before anything was sent.
+         */
+        void onRefused(TransportPolicy.Refusal reason);
     }
 
     /**
-     * Search common printer paths for a successful response
+     * Search common printer paths for a successful response, encrypted candidates first.
      */
     private class CapabilitiesFinder {
         private final PrinterAddCallback mFinalCallback;
         private final List<CapabilitiesCache.OnLocalPrinterCapabilities> mRequests =
                 new ArrayList<>();
+        private final List<Uri> mPendingCleartext;
+        private boolean mDone = false;
 
-        /**
-         * Constructs a new finder
-         *
-         * @param uris     Locations to check for IPP endpoints
-         * @param callback Callback to issue when the first successful response arrives, or
-         *                 when all responses have failed.
-         */
-        CapabilitiesFinder(Collection<Uri> uris, PrinterAddCallback callback) {
+        CapabilitiesFinder(TransportPolicy.Candidates candidates, PrinterAddCallback callback) {
             mFinalCallback = callback;
+            mPendingCleartext = new ArrayList<>(candidates.cleartext);
+            if (candidates.encrypted.isEmpty()) {
+                startPhase(new ArrayList<>(mPendingCleartext));
+                mPendingCleartext.clear();
+            } else {
+                startPhase(candidates.encrypted);
+            }
+        }
+
+        private void startPhase(List<Uri> uris) {
+            // Register every callback before issuing any request: a request can complete
+            // synchronously (for example when it is refused), and the phase must not look finished
+            // while later candidates are still unregistered.
+            List<Runnable> launches = new ArrayList<>();
             for (Uri uri : uris) {
                 CapabilitiesCache.OnLocalPrinterCapabilities capabilitiesCallback =
                         new CapabilitiesCache.OnLocalPrinterCapabilities() {
@@ -179,20 +205,38 @@ public class ManualDiscovery extends SavedDiscovery {
                             }
                         };
                 mRequests.add(capabilitiesCallback);
-
-                // Force a clean attempt from scratch
-                mCapabilitiesCache.remove(uri);
-                mCapabilitiesCache.request(new DiscoveredPrinter(null, "", uri, null, true),
-                        true, capabilitiesCallback);
+                launches.add(() -> {
+                    // Force a clean attempt from scratch
+                    mCapabilitiesCache.remove(uri);
+                    mCapabilitiesCache.request(new DiscoveredPrinter(null, "", uri, null, true),
+                            true, capabilitiesCallback);
+                });
+            }
+            for (Runnable launch : launches) {
+                if (mDone) {
+                    return;
+                }
+                launch.run();
             }
         }
 
         /** Capabilities have arrived (or not) for the printer at a given path */
         void handleCapabilities(Uri printerPath, LocalPrinterCapabilities capabilities) {
             if (DEBUG) Log.d(TAG, "request " + printerPath + " cap=" + capabilities);
+            if (mDone) {
+                return;
+            }
 
             if (capabilities == null) {
                 if (mRequests.isEmpty()) {
+                    if (!mPendingCleartext.isEmpty()) {
+                        // Every encrypted attempt failed; only now try the permitted cleartext ones
+                        List<Uri> next = new ArrayList<>(mPendingCleartext);
+                        mPendingCleartext.clear();
+                        startPhase(next);
+                        return;
+                    }
+                    mDone = true;
                     mAddRequests.remove(this);
                     mFinalCallback.onNotFound();
                 }
@@ -200,6 +244,8 @@ public class ManualDiscovery extends SavedDiscovery {
             }
 
             // Success, so cancel all other requests
+            mDone = true;
+            mPendingCleartext.clear();
             for (CapabilitiesCache.OnLocalPrinterCapabilities request : mRequests) {
                 mCapabilitiesCache.cancel(request);
             }
@@ -225,6 +271,8 @@ public class ManualDiscovery extends SavedDiscovery {
 
         /** Stop all in-progress capability requests that are in progress */
         public void cancel() {
+            mDone = true;
+            mPendingCleartext.clear();
             for (CapabilitiesCache.OnLocalPrinterCapabilities callback : mRequests) {
                 mCapabilitiesCache.cancel(callback);
             }

@@ -168,4 +168,18 @@
     <!-- Accessibility description of the percent of unknown color printer ink available. The coloris represented as a hex value -->
     <string name="marker_level_custom">Custom color #%1$02X%2$02X%3$02X. %4$d%%</string>
 
+    <!-- Error when an unencrypted ipp:// address of a remote printer is refused [CHAR LIMIT=UNLIMITED] -->
+    <string name="cleartext_remote_refused">Unencrypted ipp:// is blocked for printers outside your local network. Use ipps:// or allow unencrypted printing in this screen\'s settings.</string>
+    <!-- Error when the address scheme is not ipp or ipps [CHAR LIMIT=UNLIMITED] -->
+    <string name="unsupported_scheme">Only ipp:// and ipps:// addresses are supported.</string>
+    <!-- Switch title: allow plain ipp:// to printers reachable over the internet [CHAR LIMIT=UNLIMITED] -->
+    <string name="allow_remote_cleartext">Allow unencrypted printing to remote printers</string>
+    <!-- Switch summary [CHAR LIMIT=UNLIMITED] -->
+    <string name="allow_remote_cleartext_summary">Off (recommended). Remote printers are only used over encrypted ipps://.</string>
+    <!-- Confirmation dialog title [CHAR LIMIT=UNLIMITED] -->
+    <string name="allow_remote_cleartext_warning_title">Send documents without encryption?</string>
+    <!-- Confirmation dialog message [CHAR LIMIT=UNLIMITED] -->
+    <string name="allow_remote_cleartext_warning">Documents sent to printers on the internet or over a VPN with plain ipp:// are not encrypted. Anyone on the path between this phone and the printer can read or change them. Only enable this if you understand the risk.</string>
+    <!-- Confirm button [CHAR LIMIT=20] -->
+    <string name="allow_anyway">Allow</string>
 </resources>
