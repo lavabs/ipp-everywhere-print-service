@@ -34,6 +34,8 @@ import android.print.PrintManager;
 import android.util.Log;
 import android.webkit.URLUtil;
 
+import com.android.bips.util.SharedContent;
+
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -61,8 +63,9 @@ public class PdfPrintActivity extends Activity {
         } else if (Intent.ACTION_VIEW.equals(action)) {
             mContentUri = getIntent().getData();
         }
-        if (mContentUri == null) {
+        if (!SharedContent.isAcceptable(mContentUri)) {
             finish();
+            return;
         }
         mJobName = URLUtil.guessFileName(getIntent().getStringExtra(Intent.EXTRA_TEXT), null,
             getIntent().resolveType(this));

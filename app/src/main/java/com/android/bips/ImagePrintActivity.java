@@ -45,6 +45,8 @@ import android.widget.Toast;
 
 import com.android.bips.jni.MediaSizes;
 
+import com.android.bips.util.SharedContent;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
@@ -89,8 +91,9 @@ public class ImagePrintActivity extends Activity {
         } else if (Intent.ACTION_VIEW.equals(action)) {
             contentUri = getIntent().getData();
         }
-        if (contentUri == null) {
+        if (!SharedContent.isAcceptable(contentUri)) {
             finish();
+            return;
         }
         getWindowManager().getDefaultDisplay().getMetrics(mDisplayMetrics);
         mJobName = URLUtil.guessFileName(getIntent().getStringExtra(Intent.EXTRA_TEXT), null,
