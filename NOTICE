@@ -1,0 +1,16 @@
+IPP Everywhere Print Service
+Copyright 2026 Adam Kolakowski / LavaBS
+
+This product is a derivative work of the Android Open Source Project's
+BuiltInPrintService (com.android.bips, "Default Print Service"):
+
+  The Android Open Source Project
+  Copyright (C) 2016 The Android Open Source Project
+  Copyright (C) 2016 Mopria Alliance, Inc.
+  https://android.googlesource.com/platform/packages/services/BuiltInPrintService
+
+Upstream base: branch android17-qpr2-release,
+commit 1f401c8a80df67393c76bcef8684e4e1159f3dad.
+
+Files modified from upstream carry a short change notice. Third-party
+components are listed in THIRD_PARTY_LICENSES.md.
